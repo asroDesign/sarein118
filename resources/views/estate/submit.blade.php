@@ -2,14 +2,14 @@
 @section('content')
 <div class="wrap submission-page">
     <nav class="breadcrumbs" aria-label="مسیر صفحه"><a href="/">صفحه اصلی</a> / ثبت آگهی ملک</nav>
-    <div class="section-heading"><div><p class="overline">یک فرصت تازه برای ملک شما</p><h1>ملک‌تان را معرفی کنید.</h1><p>مشخصات دقیق و تصاویر روشن، به انتخاب بهتر کمک می‌کنند.</p></div><span class="submission-badge">⌂ ثبت آگهی املاک</span></div>
+    <div class="section-heading"><div><p class="overline">یک فرصت تازه برای ملک شما</p><h1>ملک‌تان را معرفی کنید.</h1><p>مشخصات دقیق و تصاویر روشن، به انتخاب بهتر کمک می‌کنند.</p></div><span class="submission-badge"><svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-home"/></svg> ثبت آگهی املاک</span></div>
     @if(session('success'))
         <section class="notice" role="status"><h2>آگهی شما ثبت شد</h2><p>{{ session('success') }}</p>
         @if(session('payment_pending'))<p>این نوع آگهی هزینه دارد.</p><form method="post" action="{{ route('user.adsPayment') }}">@csrf<input type="hidden" name="id" value="{{ session('submission_id') }}"><button class="button">پرداخت با سامان</button></form><p>برای پیگیری می‌توانید با دفتر املاک هماهنگ کنید.</p>@endif
-        <a href="/">بازگشت به آگهی‌ها ←</a></section>
+        <a href="/">بازگشت به آگهی‌ها <svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-arrow"/></svg></a></section>
     @endif
     @guest
-        <section class="panel login-required"><span class="brand-mark">⌂</span><h2>برای ثبت آگهی وارد حساب خود شوید</h2><p>پس از ورود به همین صفحه برمی‌گردید و می‌توانید مشخصات ملک را ثبت کنید.</p><div><a class="button" href="/login">ورود و ادامه ثبت آگهی ←</a><a class="outline" href="/register">ایجاد حساب کاربری</a></div></section>
+        <section class="panel login-required"><span class="brand-mark"><svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-home"/></svg></span><h2>برای ثبت آگهی وارد حساب خود شوید</h2><p>پس از ورود به همین صفحه برمی‌گردید و می‌توانید مشخصات ملک را ثبت کنید.</p><div><a class="button" href="/login">ورود و ادامه ثبت آگهی <svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-arrow"/></svg></a><a class="outline" href="/register">ایجاد حساب کاربری</a></div></section>
     @else
         @if($errors->any())
             <div class="notice form-errors" role="alert" tabindex="-1">
@@ -61,9 +61,9 @@
                 </div><div data-image-previews class="image-previews" aria-live="polite"></div><p data-upload-error class="upload-error" role="alert"></p></section>
                 <section class="panel"><h2>تنظیمات انتشار</h2><div class="submission-options">
                     @foreach(['show_info'=>'شماره تماس حساب من در آگهی نمایش داده شود','request_consultant'=>'برای قیمت‌گذاری به مشاوره نیاز دارم','instantaneous'=>'آگهی فوری است','is_request'=>'این آگهی درخواست ملک است'] as $key=>$label)<label class="check"><input name="{{ $key }}" type="checkbox" value="1" {{ old($key)?'checked':'' }}>{{ $label }}</label>@endforeach
-                </div><div class="submit-actions"><p class="fine">آگهی پس از بررسی مدیریت منتشر می‌شود.</p><button class="button" type="submit" data-submit-listing>ثبت آگهی برای بررسی ←</button></div></section>
+                </div><div class="submit-actions"><p class="fine">آگهی پس از بررسی مدیریت منتشر می‌شود.</p><button class="button" type="submit" data-submit-listing>ثبت آگهی برای بررسی <svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-arrow"/></svg></button></div></section>
             </form>
-            <aside><div class="panel submission-help"><p class="overline">یک آگهی بهتر</p><h2>جزئیات کوچک، تفاوت‌های بزرگ</h2><ul><li>عنوانی کوتاه و دقیق بنویسید.</li><li>متراژ و امکانات واقعی را وارد کنید.</li><li>از تصاویر روشن و واضح استفاده کنید.</li><li>شرایط قیمت و معامله را شفاف توضیح دهید.</li></ul><a class="text-link" href="/contact-us">نیاز به راهنمایی دارید؟ ←</a></div></aside>
+            <aside><div class="panel submission-help"><p class="overline">یک آگهی بهتر</p><h2>جزئیات کوچک، تفاوت‌های بزرگ</h2><ul><li>عنوانی کوتاه و دقیق بنویسید.</li><li>متراژ و امکانات واقعی را وارد کنید.</li><li>از تصاویر روشن و واضح استفاده کنید.</li><li>شرایط قیمت و معامله را شفاف توضیح دهید.</li></ul><a class="text-link" href="/contact-us">نیاز به راهنمایی دارید؟ <svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-arrow"/></svg></a></div></aside>
         </div>
     @endguest
 </div>

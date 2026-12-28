@@ -1,15 +1,65 @@
 @extends('estate.panel.layout')
 @section('panel-content')
-<div class="page-title"><div><p class="overline">{{ $admin?'همه چیز، در یک نگاه':'خوش آمدید به فضای شخصی‌تان' }}</p><h1>{{ $user->first_name ?: 'کاربر' }} عزیز، روزتان بخیر <span class="greeting-dot">✦</span></h1><p>{{ $admin?'آخرین وضعیت آگهی‌ها، کاربران و درخواست‌های سامانه را دنبال کنید.':'آگهی‌ها، انتخاب‌ها و گفتگوهایتان را از اینجا مدیریت کنید.' }}</p></div><a class="button" href="{{ route($admin ? 'dashboard.ads.create' : 'adsSubmit') }}">＋ ثبت آگهی جدید</a></div>
-@if($admin)
-<div class="admin-shortcuts" aria-label="میانبرهای مدیریت">
-    <a href="/dashboard/ads?state=pending"><span>۰۱</span><strong>بررسی آگهی‌های منتظر</strong><small>رسیدگی به آگهی‌های تازه</small><b>←</b></a>
-    <a href="/dashboard/blogs/create"><span>۰۲</span><strong>نوشتن مقاله</strong><small>افزودن محتوای تازه به مجله</small><b>←</b></a>
-    <a href="/dashboard/properties"><span>۰۳</span><strong>مدیریت ویژگی‌های ملک</strong><small>به‌روزرسانی گزینه‌های ثبت آگهی</small><b>←</b></a>
+@php
+    $list = $admin ? '/dashboard/ads' : '/user/ads-list';
+    $ticketsUrl = $admin ? '/dashboard/tickets' : '/user/ticket';
+    $distribution = [$stats['active'], $stats['pending'], $stats['all']-$stats['active']-$stats['pending']];
+    $requests = array_sum(array_column(array_slice($activity,-7),'requests'));
+    $metrics = [
+        [$list,'همه آگهی‌ها',$stats['all'],'bag','blue'],
+        [$list.'?state=active','آگهی‌های فعال',$stats['active'],'buy','mint'],
+        [$list.'?state=pending','در انتظار بررسی',$stats['pending'],'message','gold'],
+        [$admin?'/dashboard/users':'/user/saved',$admin?'کاربران سامانه':'نشان‌شده‌ها',$stats['fourth'],$admin?'users':'heart','purple'],
+    ];
+@endphp
+<div class="page-title">
+    <div><h1>{{ $user->first_name ?: 'کاربر' }} عزیز، روزتان بخیر</h1><p>{{ $title }} · {{ \Morilog\Jalali\Jalalian::now()->format('l، j F Y') }}</p></div>
+    <a class="button" href="{{ route($admin ? 'dashboard.ads.create' : 'adsSubmit') }}"><svg class="p-icon"><use href="/estate/solar.svg#i-add"/></svg>ثبت آگهی جدید</a>
 </div>
-@endif
-<div class="metric-grid">@foreach([['all','همه آگهی‌ها','list',''],['active','آگهی‌های فعال','home','mint'],['pending','در انتظار بررسی','chat','sand'],['fourth',$admin?'کاربران سامانه':'نشان‌شده‌ها',$admin?'users':'heart','lavender']] as [$key,$label,$icon,$tone])<article class="metric"><div><span>{{ $label }}</span><strong>{{ number_format($stats[$key]) }}</strong><small>{{ $key==='active'?'منتشرشده و دارای اعتبار':'بر اساس اطلاعات فعلی' }}</small></div><span class="metric-icon {{ $tone }}"><svg class="p-icon"><use href="#i-{{ $icon }}"/></svg></span></article>@endforeach</div>
-<div class="dashboard-columns"><section class="panel trend-panel"><div class="panel-section-title"><h2>روند ثبت آگهی</h2><span class="pill">۷ روز اخیر</span></div><p class="p-muted">{{ $admin?'آگهی‌های جدید سامانه':'آگهی‌های ثبت‌شده شما' }} در هفتهٔ گذشته</p><div class="bar-chart" role="img" aria-label="نمودار تعداد آگهی در هفت روز گذشته">@php($maximum=max(1,max(array_column($activity,'count')))) @foreach($activity as $day)<div><span class="bar-value">{{ $day['count'] }}</span><div class="bar-track"><span style="height:{{ max(2,($day['count']/$maximum)*100) }}%" title="{{ $day['label'] }}: {{ $day['count'] }} آگهی"></span></div><small dir="ltr">{{ $day['label'] }}</small></div>@endforeach</div></section><section class="dashboard-promo"><span class="promo-orbit">⌂</span><p class="overline">{{ $admin?'قدم بعدی':'فرصت‌های تازه' }}</p><h2>{{ $admin?'یک تجربه بهتر، با رسیدگی به‌موقع.':'ملک شما، شروع یک داستان تازه.' }}</h2><p>{{ $admin?$stats['pending'].' آگهی منتظر بررسی شماست. با بررسی اطلاعات و تصاویر، به کاربران در انتخاب بهتر کمک کنید.':'آگهی خود را با اطلاعات دقیق و تصاویر مناسب تکمیل کنید تا بیشتر دیده شود.' }}</p><a class="button light" href="{{ $admin?'/dashboard/ads?state=pending':'/ads/submit' }}">{{ $admin?'بررسی آگهی‌های جدید':'ثبت آگهی ملک' }} ←</a></section></div>
-<section class="panel"><div class="panel-section-title"><h2>{{ $admin?'آخرین آگهی‌ها':'آگهی‌های اخیر من' }}</h2><a class="text-link" href="{{ $admin?'/dashboard/ads':'/user/ads-list' }}">مشاهده همه ←</a></div>@include('estate.panel.table')</section>
-<div class="dashboard-columns"><section class="panel"><div class="panel-section-title"><h2>اعلان‌های اخیر</h2><span class="pill">{{ $messages->count() }}</span></div>@forelse($messages as $message)<div class="notification-row"><span class="notification-dot"></span><div><strong>{{ $message->subject }}</strong><p>{{ \Illuminate\Support\Str::limit(strip_tags($message->value),140) }}</p></div></div>@empty<div class="panel-empty small"><svg class="p-icon"><use href="#i-chat"/></svg><p>هنوز اعلان تازه‌ای ندارید.</p></div>@endforelse</section><section class="panel support-card"><span class="metric-icon sand"><svg class="p-icon"><use href="#i-chat"/></svg></span><h2>گفتگو را ادامه دهید</h2><p>{{ $openTickets }} درخواست پشتیبانی باز {{ $admin?'در سامانه وجود دارد.':'دارید.' }}</p><a class="outline" href="{{ $admin?'/dashboard/tickets':'/user/ticket' }}">{{ $admin?'رسیدگی به درخواست‌ها':'ارتباط با پشتیبانی' }} ←</a></section></div>
+<div class="metric-grid">
+    @foreach($metrics as [$href,$label,$value,$icon,$tone])
+        <a class="metric {{ $tone }}" href="{{ $href }}">
+            @if($icon==='heart')<svg class="p-icon"><use href="/estate/solar.svg#i-heart"/></svg>
+            @else<img src="/estate/glass/ic-glass-{{ $icon }}.svg" alt="" width="48" height="48">@endif
+            <div>{{ $label }}<strong>{{ number_format($value) }}</strong></div>
+        </a>
+    @endforeach
+</div>
+<div class="dashboard-columns">
+    <section class="panel">
+        <div class="panel-section-title"><h2>روند ثبت آگهی</h2>
+            <select id="period" aria-label="بازه نمودار"><option value="7">۷ روز اخیر</option><option value="14">۱۴ روز اخیر</option></select>
+        </div>
+        <div class="chart-key"><span>ثبت آگهی</span><span>فعال از این تعداد</span></div>
+        <div dir="ltr" data-activity='@json($activity)' role="img" aria-label="تعداد آگهی‌های ثبت‌شده و فعال به تفکیک روز"></div>
+    </section>
+    <div class="grid gap-5 min-w-0">
+        <section class="panel breakdown">
+            <div><h2>وضعیت انتشار</h2>
+                @foreach(['فعال','در انتظار','سایر'] as $index=>$label)<div class="legend-row">{{ $label }} <b>{{ number_format($distribution[$index]) }}</b></div>@endforeach
+            </div>
+            <div dir="ltr" data-distribution='@json($distribution)'>@if(!$stats['all'])بدون آگهی@endif</div>
+        </section>
+        <section class="panel request-trend">
+            <div class="panel-section-title"><h2>استعلام قیمت ملک</h2><span class="pill">۷ روز اخیر</span></div>
+            <strong class="text-2xl">{{ number_format($requests) }}</strong>
+            <div dir="ltr" data-trend></div>
+        </section>
+    </div>
+</div>
+<div class="dashboard-columns">
+    <section class="panel"><div class="panel-section-title"><h2>{{ $admin?'آخرین آگهی‌ها':'آگهی‌های اخیر من' }}</h2><a class="text-link" href="{{ $list }}">مشاهده همه</a></div>@include('estate.panel.table')</section>
+    <section class="panel" id="notifications">
+        <div class="panel-section-title"><h2>اعلان‌های اخیر</h2><span class="pill">{{ $messages->count() }}</span></div>
+        @forelse($messages as $message)
+            <div class="notification-row"><strong>{{ $message->subject }}</strong><p>{{ \Illuminate\Support\Str::limit(strip_tags($message->value),140) }}</p></div>
+        @empty<p class="p-muted">هنوز اعلان تازه‌ای ندارید.</p>@endforelse
+        <a class="quick-link" href="{{ $ticketsUrl }}"><svg class="p-icon"><use href="/estate/solar.svg#i-chat"/></svg>درخواست پشتیبانی باز <b>{{ $openTickets }}</b></a>
+        @if($admin)
+            <a class="quick-link" href="/dashboard/blogs/create"><svg class="p-icon"><use href="/estate/solar.svg#i-blog"/></svg>نوشتن مقاله</a>
+            <a class="quick-link" href="/dashboard/properties"><svg class="p-icon"><use href="/estate/solar.svg#i-sliders"/></svg>مدیریت ویژگی‌های ملک</a>
+        @endif
+    </section>
+</div>
+<script src="/estate/charts.js" defer></script>
 @endsection

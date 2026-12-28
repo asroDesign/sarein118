@@ -41,8 +41,22 @@ class EstatePanelController extends Controller
         $messages=DB::table('messages')->where('user_id',auth()->id())->latest()->limit(4)->get();
         $tickets=DB::table('tickets');if(!$admin)$tickets->where('user_id',auth()->id());
         $openTickets=$tickets->where('status','!=','deactive')->count();
-        $activity=[];
-        for($i=6;$i>=0;$i--){$day=now()->subDays($i);$activity[]=['label'=>$day->format('m/d'),'count'=>(clone $base)->whereDate('created_at',$day->toDateString())->count()];}
+        $today = today();
+        $daily = (clone $base)->whereBetween('created_at', [$today->copy()->subDays(13), now()])
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as total,
+                SUM(CASE WHEN status = 1 AND exp_date >= ? THEN 1 ELSE 0 END) as live_count,
+                SUM(CASE WHEN request_consultant = 1 THEN 1 ELSE 0 END) as requests', [now()])
+            ->groupByRaw('DATE(created_at)')->get()->keyBy('day');
+        $activity = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $date = $today->copy()->subDays($i)->toDateString();
+            $activity[] = [
+                'date' => $date,
+                'count' => (int) ($daily[$date]->total ?? 0),
+                'active' => (int) ($daily[$date]->live_count ?? 0),
+                'requests' => (int) ($daily[$date]->requests ?? 0),
+            ];
+        }
         return $this->render($request,'overview',compact('stats','ads','messages','openTickets','activity')+['title'=>$admin?'نمای کلی مدیریت':'خانهٔ من']);
     }
     public function listings(Request $request)

@@ -15,14 +15,21 @@ class Blog extends Model
 
 
     protected $appends=['statusText'];
+    public function scopePublished($query)
+    {
+        return $query->where('status', 1);
+    }
+
     public function getImageAttribute()
     {
-        return url('files/'.$this->attributes['image_url'].'?version='.time());
+        return $this->image_url ? asset('files/'.$this->image_url) : asset('estate/house.svg');
     }
+
     public function getThumImageAttribute()
     {
-        return get_thumbnail_image_url($this->attributes['image_url'],'files/blog','205,220');
+        return $this->image_url ? asset('files/thumbnails/'.$this->image_url) : $this->image;
     }
+
     public function getKeywordAttribute(){
         return json_decode($this->attributes['keyword']);
     }

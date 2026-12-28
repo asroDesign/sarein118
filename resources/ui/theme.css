@@ -1,0 +1,258 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {font-family:Estate;src:url('/fonts/IRANSansWeb.woff2') format('woff2');font-display:swap}
+@font-face {font-family:Estate;src:url('/fonts/IRANSansWeb_Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+.estate-panel, .estate-site { @apply font-sans text-sm text-base-content bg-base-200 leading-7; }
+.estate-panel { @apply min-h-screen; }
+.estate-panel :is(p,h1,h2,h3), .magazine :is(p,h1,h2,h3) { @apply m-0; }
+.estate-panel :is(h1,h2,h3), .magazine :is(h1,h2,h3) { @apply font-bold leading-relaxed text-neutral; }
+.estate-panel h1 { @apply text-xl md:text-2xl; }
+.estate-panel h2 { @apply text-base; }
+.estate-panel .p-muted,.page-title p,.estate-panel small,.magazine small { @apply text-xs text-slate-500; }
+.estate-panel .p-icon,.estate-site .p-icon { @apply w-[22px] h-[22px] shrink-0 inline-block align-middle; }
+.estate-panel .panel-sidebar { @apply fixed inset-y-0 right-0 w-64 px-4 pb-6 z-50 overflow-auto bg-white shadow-sheet hidden lg:block; }
+.panel-sidebar.is-open { @apply block; }
+.estate-panel .panel-brand { @apply flex items-center gap-3 py-6 px-3 font-bold text-xl text-neutral; }
+.estate-panel .panel-brand .p-icon { @apply text-primary w-9 h-9; }
+.panel-sidebar .workspace-label { @apply text-[11px] text-slate-500 px-3 pt-4 pb-1; }
+.panel-sidebar nav a,.panel-sidebar .logout-button,.quick-link { @apply flex items-center gap-3 text-[13px] text-slate-600 py-2 px-3 mb-1 rounded-btn transition-colors hover:text-primary hover:bg-primary/5; }
+.panel-sidebar .logout-button { @apply bg-transparent border-0 cursor-pointer text-error; }
+.panel-sidebar nav a[aria-current] { @apply text-primary bg-primary/10 font-bold relative; }
+.panel-sidebar nav a[aria-current]::after { content:''; @apply absolute -left-4 bg-primary w-1 h-9 rounded-r-md; }
+.panel-workspace { @apply lg:mr-64 px-4 sm:px-7 pb-10 pt-4; }
+.panel-workspace .panel-topbar,.panel-main { @apply max-w-[1440px] mx-auto; }
+.panel-workspace .panel-topbar { @apply ui-navbar sticky top-3 z-30 bg-white rounded-box gap-3 shadow-sheet px-4 sm:px-6; }
+.nav-toggle,.notification-button { @apply ui-btn ui-btn-ghost ui-btn-sm ui-btn-square; }
+.nav-toggle { @apply lg:hidden; }
+.panel-search,.topbar-actions { @apply flex items-center gap-3; }
+.panel-search { @apply min-w-0 text-slate-500; }
+.panel-search input[type=search] { @apply bg-transparent min-w-0 w-full text-sm p-0 border-none shadow-none outline-none focus:ring-0; }
+.topbar-actions { @apply mr-auto shrink-0; }
+.switch-panel { @apply hidden sm:block text-xs hover:text-primary; }
+.estate-panel .avatar { @apply grid place-items-center rounded-full w-10 h-10 text-primary bg-primary/10 font-bold text-base; }
+.account-name { @apply hidden md:grid text-xs leading-5; }
+.account-name small { @apply text-[10px]; }
+.admin-spa-notifications { @apply relative; }
+.notification-popover { @apply absolute -left-14 top-12 p-4 w-72 rounded-box shadow-lg bg-white max-h-80 overflow-auto; }
+.notification-item { @apply grid text-right p-2 hover:bg-base-200 w-full text-xs gap-2; }
+.notification-count { @apply absolute -top-1 -right-1 bg-error rounded-full px-1 text-white text-xs; }
+.panel-main { @apply space-y-6 pt-7; }
+.estate-panel .page-title,.estate-panel .panel-section-title { @apply flex items-center justify-between gap-3 flex-wrap; }
+.page-title p { @apply mt-1; }
+.estate-panel .overline,.estate-site .overline { @apply text-primary; }
+.estate-panel .panel,.magazine .sheet,.estate-site .panel,.estate-site .property-card,.dashboard-legacy-content :is(.shadow,.bg-gray-300) { @apply ui-card rounded-box bg-white border-none shadow-sheet p-5 sm:p-6 min-w-0; }
+.estate-panel .panel { @apply gap-4; }
+.estate-panel .panel-filter { @apply flex flex-wrap gap-4 items-end; }
+.panel-filter label { @apply flex-1 min-w-[140px]; }
+.estate-panel :is(.admin-form,.form-two,.submission-fields) { @apply grid gap-5; }
+.estate-panel :is(.form-two,.submission-fields) { @apply sm:grid-cols-2; }
+.estate-panel .admin-form .button { @apply justify-self-start; }
+.estate-panel .panel-main label,.estate-site :is(form,.panel) label { @apply block text-xs leading-6 font-medium text-slate-700; }
+.estate-panel .panel-main :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=file],.multiselect-search,.multiselect-tags-search,.multiselect input,.tox input),textarea,select),
+.estate-site :is(form,.panel) :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=file],[type=range]),textarea,select) {
+    @apply ui-input ui-input-bordered block border-solid border-base-300 bg-white w-full mt-1.5 shadow-none h-10 px-3 py-1 text-[13px] text-slate-700 transition-colors hover:border-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 disabled:bg-base-200;
+}
+.estate-panel .panel-main select,.estate-site form select { @apply appearance-auto bg-none; }
+.estate-panel .panel-main textarea,.estate-site form textarea { @apply h-auto min-h-28 py-2 leading-7; }
+.estate-panel .panel-main input[type=checkbox],.estate-site form input[type=checkbox] { @apply ui-checkbox ui-checkbox-primary ui-checkbox-sm align-middle ml-2; }
+.estate-panel .panel-main input[type=radio],.estate-site form input[type=radio] { @apply ui-radio ui-radio-primary ui-radio-sm align-middle; }
+.estate-panel .panel-main #period { @apply w-auto m-0 text-xs h-9; }
+.estate-panel .button,.estate-site .button,.dashboard-legacy-content button.bg-gray-800,.dashboard-legacy-content button.bg-indigo-600 { @apply ui-btn ui-btn-primary border-solid min-h-10 h-auto py-2 text-[13px] font-medium shadow-action tracking-normal; }
+.estate-panel .outline,.estate-site .outline { @apply ui-btn ui-btn-outline ui-btn-primary border-solid h-10 min-h-10 text-xs; }
+.estate-panel :is(.text-link,.table-action),.estate-site .text-link { @apply text-primary text-xs font-bold hover:underline; }
+.estate-panel .table-scroll { @apply overflow-x-auto; }
+.estate-panel :is(.estate-table,.dashboard-legacy-content table) { @apply ui-table text-right w-full border-collapse text-[13px]; }
+.estate-panel .panel-main :is(th,td) { @apply text-right border-solid border-0 border-b border-base-200 py-3 px-3 whitespace-nowrap; }
+.estate-panel .panel-main th { @apply bg-base-200 text-xs font-bold text-slate-600 tracking-normal; }
+.listing-cell { @apply flex gap-3 items-center; }
+.listing-cell img,.edit-cover { @apply rounded-btn object-cover; }
+.listing-cell small,.price-cell small { @apply block; }
+.estate-panel :is(.pill,.status-badge),.magazine .category { @apply ui-badge border-0 bg-primary/10 text-primary text-xs px-3 py-3; }
+.estate-panel .status-badge.active { @apply bg-emerald-50 text-emerald-700; }
+.estate-panel .status-badge.pending { @apply bg-amber-50 text-amber-700; }
+.estate-panel :is(.expired,.paused) { @apply bg-red-50 text-red-600; }
+.estate-panel .panel-empty { @apply text-center p-5 space-y-3; }
+.estate-panel .notice { @apply ui-alert bg-emerald-50 text-emerald-800; }
+.estate-panel .form-errors { @apply block bg-rose-50 text-rose-800; }
+.chat-message { @apply self-start p-4 bg-base-200 rounded-box max-w-full break-words; }
+.chat-message.from-support { @apply self-end bg-primary/10; }
+.chat-message time { @apply text-xs text-slate-500; }
+.estate-panel .metric-grid { @apply grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5; }
+.metric-grid .metric { @apply flex items-center gap-3 md:gap-5 flex-col sm:flex-row text-xs sm:text-sm font-bold rounded-box py-5 px-3 md:px-6 text-center sm:text-right transition-shadow hover:shadow-action; }
+.metric img,.estate-panel .metric .p-icon { @apply w-11 h-11 sm:w-12 sm:h-12; }
+.metric strong { @apply block text-2xl mt-1; }
+.metric.blue { @apply bg-[#e6efff] text-[#3966d6]; }
+.metric.mint { @apply bg-[#ddfaf3] text-[#008873]; }
+.metric.gold { @apply bg-[#fff2dc] text-[#b06b08]; }
+.metric.purple { @apply bg-[#eee8ff] text-[#7553d4]; }
+.dashboard-columns { @apply grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(330px,1fr)]; }
+.estate-panel .breakdown { @apply flex-row items-center justify-between; }
+.breakdown [data-distribution] { @apply w-[48%] max-w-[154px] text-center text-xs; }
+.chart-key,.chart-key span,.legend-row { @apply flex items-center gap-2 text-xs text-slate-500; }
+.chart-key { @apply gap-5; }
+.legend-row { @apply mt-3; }
+.legend-row b,.quick-link b { @apply mr-auto text-neutral; }
+.chart-key span::before,.legend-row::before { content:''; @apply block w-2.5 h-2.5 rounded-full bg-accent; }
+.chart-key span+span::before { @apply bg-[#49beff]; }
+.legend-row:nth-child(3)::before { @apply bg-[#ffae1f]; }
+.legend-row:nth-child(4)::before { @apply bg-[#e7efff]; }
+.estate-panel .request-trend { @apply overflow-hidden pb-0 gap-2; }
+[data-trend] { @apply -mx-6 mt-auto; }
+.notification-row { @apply border-solid border-0 border-r-2 border-accent pr-4; }
+.quick-link { @apply bg-base-200 mb-0; }
+.quick-link .p-icon { @apply text-primary; }
+.dashboard-legacy-content .bg-gray-300 { @apply md:grid-cols-1; }
+.dashboard-legacy-content .shadow { @apply overflow-x-auto; }
+.dashboard-legacy-content .bg-gray-300 .shadow { @apply shadow-none p-0; }
+.dashboard-legacy-content .bg-gray-300 p { @apply leading-7; }
+.dashboard-legacy-content .bg-gray-300 > .md\:col-span-2 { @apply col-span-1; }
+.dashboard-legacy-content button.bg-red-600 { @apply ui-btn ui-btn-error text-white min-h-10 h-auto; }
+.dashboard-legacy-content .shadow>button { @apply mb-4; }
+.dashboard-legacy-content .border-dashed.border-4 { @apply border-0 p-0; }
+.estate-site { --green:#696cff;--ink:#2a3547;--cream:#f5f6fa;--line:#dce1e8;--muted:#63738c; }
+.estate-site .header { @apply bg-white shadow-sheet border-0; }
+.estate-site .brand-mark { @apply bg-primary/10 text-primary; }
+.estate-site footer { @apply bg-neutral; }
+.estate-site .property-card { @apply p-0 overflow-hidden; }
+.estate-site .hero,.estate-site .hero-panel { @apply rounded-box; }
+.s118-container { @apply max-w-[1240px] px-5 mx-auto; }
+.s118-hero { @apply bg-gradient-to-bl from-indigo-50 via-white to-sky-50; }
+.s118-hero-inner,.s118-seo-inner,.s118-final-inner { @apply grid lg:grid-cols-2 gap-8 lg:gap-16 items-center py-12; }
+.s118-hero h1 { @apply text-2xl md:text-4xl leading-relaxed md:leading-[1.7] my-4 font-bold; }
+.s118-hero h1 span { @apply block text-primary text-xl font-medium; }
+.s118-hero p,.s118-seo-content p,.s118-faq p { @apply text-slate-600 leading-8; }
+.s118-hero-actions,.s118-final-actions,.s118-category-pills,.s118-listing-count,.story-meta { @apply flex flex-wrap items-center gap-3; }
+.s118-hero-actions { @apply mt-6; }
+.s118-btn { @apply ui-btn min-h-10 h-auto py-3 font-medium border-solid; }
+.s118-btn-primary,.s118-category-pills a.active { @apply ui-btn-primary shadow-action; }
+.s118-btn-outline { @apply ui-btn-outline ui-btn-primary; }
+.s118-btn-outline-light { @apply ui-btn-outline text-white; }
+.s118-hero-image { @apply relative; }
+.s118-hero-image img { @apply block w-full h-auto rounded-3xl; }
+.s118-image-caption { @apply absolute bottom-4 inset-x-4 rounded-box bg-white/95 p-4 hidden sm:grid; }
+.s118-trust-stats { @apply mt-8 grid grid-cols-3 gap-3 text-xs text-slate-500; }
+.s118-trust-stats strong { @apply block mb-2 text-xl text-neutral; }
+.s118-search-heading,.s118-section-heading { @apply flex flex-wrap items-center justify-between gap-3 mb-5; }
+.s118-container h2 { @apply text-xl leading-9 mt-1 mb-2; }
+.s118-eyebrow,.s118-text-link,.s118-listing-count a { @apply text-primary font-bold text-xs; }
+.s118-search-section,.s118-listings,.s118-faq { @apply py-10; }
+.s118-search-form,.s118-empty,.s118-seo-aside>div,.s118-faq-list details { @apply bg-white rounded-box shadow-sheet p-5 md:p-6; }
+.s118-search-fields { @apply grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end; }
+.s118-advanced-search { @apply mt-5 text-sm; }
+.s118-advanced-search summary,.s118-faq summary { @apply cursor-pointer font-bold; }
+.s118-advanced-fields,.s118-faq p { @apply mt-4; }
+.s118-category-pills { @apply mb-6; }
+.s118-category-pills a { @apply ui-btn ui-btn-sm border-none font-medium; }
+.s118-property-grid,.story-grid { @apply grid sm:grid-cols-2 lg:grid-cols-3 gap-6; }
+.s118-empty { @apply col-span-full text-center; }
+.s118-seo-aside,.s118-faq-list { @apply grid gap-4; }
+.s118-seo-inner { @apply lg:grid-cols-[2fr_1fr]; }
+.s118-final-cta { @apply bg-primary text-white; }
+.s118-final-cta .s118-eyebrow { @apply text-indigo-100; }
+.s118-final-actions { @apply lg:justify-end; }
+.magazine { @apply py-10 space-y-6; }
+.magazine h1 { @apply text-2xl md:text-3xl; }
+.magazine h2 { @apply text-lg; }
+.magazine form.sheet { @apply grid md:grid-cols-[2fr_1fr_auto_auto] gap-4 items-end; }
+.magazine .sheet { @apply gap-5 break-words; }
+.magazine .cover { @apply w-full h-auto object-cover rounded-lg; }
+.story-grid .cover { @apply aspect-[16/9]; }
+.story-grid article a { @apply flex flex-col h-full gap-4; }
+.story-grid article p { @apply text-slate-500 leading-7; }
+.story-grid .text-link { @apply mt-auto; }
+.story-grid article { @apply transition-shadow hover:shadow-lg; }
+.story-grid article:hover h2,.article-body a { @apply text-primary; }
+.estate-site .article-page { @apply max-w-4xl; }
+.article-body { @apply text-base leading-9 overflow-auto; }
+.article-body :is(p,ol,ul,h2,h3,blockquote,pre,table) { @apply my-5; }
+.article-body img { @apply max-w-full h-auto; }
+.article-body blockquote { @apply p-5 border-solid border-0 border-r-4 border-primary bg-primary/5; }
+.article-body :is(td,th) { @apply border border-solid border-base-300 p-3; }
+/* Shared navigation, property pages and submission */
+html { @apply scroll-pt-24; }
+.skip { @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-[60] focus:bg-white focus:p-3; }
+.wrap { @apply w-full max-w-[1240px] px-5 mx-auto; }
+.estate-site main { @apply min-h-[60vh]; }
+.estate-site :is(h1,h2,h3) { @apply font-bold; }
+.estate-site h1 { @apply text-2xl md:text-3xl leading-relaxed; }
+.estate-site h2,.estate-panel .admin-page h2 { @apply text-lg; }
+.estate-site .nav,.estate-site .nav nav,.nav-actions,.estate-site .brand { @apply flex items-center gap-3; }
+.estate-site .nav { @apply justify-between flex-wrap py-4 text-xs md:text-sm; }
+.estate-site .nav nav { @apply justify-between md:gap-8 max-lg:order-last max-lg:w-full; }
+.estate-site .nav nav a:hover,.estate-site footer a:hover { @apply text-accent; }
+.estate-site .brand { @apply font-bold text-lg sm:text-xl gap-2; }
+.estate-site .brand small { @apply hidden sm:block text-xs font-normal text-slate-500; }
+.estate-site .brand-mark { @apply grid place-items-center w-9 h-9 md:w-12 md:h-12 rounded-box; }
+.estate-site .nav-actions .button { @apply max-sm:px-2 max-sm:text-xs; }
+.estate-site .nav-actions .p-icon { @apply max-sm:hidden; }
+.estate-site footer { @apply text-slate-200 py-10; }
+.footer-grid { @apply grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-6; }
+.footer-grid>div { @apply grid gap-2 content-start first:max-md:col-span-full; }
+.footer-grid :is(strong,.brand) { @apply text-white; }
+.footer-bottom { @apply flex flex-wrap justify-between text-xs mt-8 text-slate-400; }
+.estate-site :is(.detail,.submission-page,.admin-page) { @apply py-8 md:py-12 space-y-6; }
+.estate-panel .admin-page { @apply px-0 space-y-5; }
+.estate-site .breadcrumbs { @apply text-xs text-slate-500; }
+.estate-site :is(.detail-heading,.section-heading,.submit-actions),.card-bottom,.pagination { @apply flex gap-4 flex-wrap items-center justify-between; }
+.estate-site :is(.detail-grid,.submission-layout,.login-grid) { @apply grid lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)] gap-6; }
+.estate-site .login-grid { @apply lg:grid-cols-2 items-center; }
+.estate-site :is(.panel,.login-grid>div,.detail-grid>div,.submission-layout>form,.listings),.estate-panel details.panel form { @apply space-y-5; }
+.estate-site :is(.submission-help,.contact-card) { @apply lg:sticky lg:top-8; }
+.contact-card form .outline { @apply w-full; }
+.estate-site .description { @apply leading-9 break-words; }
+.estate-site :is(.facts,.submission-fields,.submission-options) { @apply grid sm:grid-cols-2 gap-5; }
+.facts>div { @apply flex justify-between gap-4 bg-base-200 p-3 rounded-btn; }
+.estate-site .span-all { @apply col-span-full; }
+.estate-site .amenities,.thumbnails,.image-previews,.card-facts { @apply flex flex-wrap gap-3; }
+.gallery img { @apply w-full aspect-[3/2] rounded-box object-cover; }
+.thumbnails img,.image-previews img { @apply w-24 h-20 object-cover rounded-btn; }
+.estate-site .overline,.fine,.eyebrow,.card-facts { @apply text-xs leading-6; }
+.estate-site .fine,.eyebrow,.card-facts { @apply text-slate-500; }
+.estate-site .step-number,.submission-badge { @apply ui-badge h-auto p-2 text-primary bg-primary/10 border-0; }
+.estate-site .notice,.s118-notice { @apply ui-alert bg-primary/10 text-neutral; }
+.estate-site :is(.form-errors,.upload-error),.s118-notice { @apply text-error; }
+.estate-site [hidden] { @apply !hidden; }
+.estate-site input[type=file] { @apply ui-file-input ui-file-input-bordered mt-2 block w-full; }
+.property-grid { @apply grid sm:grid-cols-2 xl:grid-cols-3 gap-5; }
+.property-card { @apply ui-card bg-white rounded-box shadow-sheet overflow-hidden; }
+.card-image { @apply block relative; }
+.card-image img { @apply w-full aspect-[16/10] object-cover transition-transform hover:scale-105; }
+.card-image :is(.vip,.badge) { @apply ui-badge h-auto border-0 bg-white text-primary absolute top-4 right-4 text-xs py-1 px-3; }
+.card-image .vip { @apply right-auto left-4 text-amber-800 bg-amber-50; }
+.property-card .card-body { @apply p-5 space-y-3; }
+.property-card h3 { @apply text-base; }
+.card-bottom { @apply border-t pt-3; }
+.card-bottom a,.pagination a { @apply ui-btn ui-btn-sm bg-primary/10 text-primary border-0; }
+.pagination { @apply mt-6 justify-center text-xs; }
+.estate-panel .panel-main form.panel>.button { @apply self-start; }
+.estate-panel .panel-main .edit-cover { @apply max-w-full; }
+.estate-panel .panel-main .panel-empty { @apply whitespace-normal; }
+.estate-panel .panel-main summary { @apply cursor-pointer; }
+.estate-panel .panel-filter .button { @apply shrink-0; }
+.estate-panel .request-trend { @apply min-h-[170px]; }
+.estate-panel :is(.breakdown,.request-trend) h2 { @apply max-sm:text-sm; }
+/* Vue form grids, editor controls and listing review */
+.dashboard-legacy-content .bg-gray-300 > div,.dashboard-legacy-content [class~=grid] > div { @apply min-w-0; }
+.dashboard-legacy-content .bg-gray-300 .shadow { @apply overflow-visible m-0; }
+.dashboard-legacy-content .bg-gray-300 .shadow > [class~=bg-white] { @apply p-0; }
+.dashboard-legacy-content .multiselect { @apply rounded-btn border-base-300 text-sm mt-1.5; }
+.dashboard-legacy-content .multiselect.is-active { @apply border-primary ring-2 ring-primary/10; }
+.dashboard-legacy-content .multiselect-tag { @apply bg-primary; }
+.dashboard-legacy-content .tox-tinymce { @apply rounded-btn border-base-300 mt-1.5; }
+.dashboard-legacy-content [class~="md:grid-cols-6"] > div { @apply max-md:col-span-full; }
+.dashboard-legacy-content [class~="md:grid-cols-6"] { @apply max-md:grid-cols-1; }
+.listing-stepper { @apply flex gap-2 justify-center flex-wrap mb-4; }
+.listing-stepper button { @apply ui-btn ui-btn-ghost px-2 md:px-4 text-xs md:text-sm; }
+.listing-stepper span { @apply grid place-items-center w-6 h-6 rounded-full bg-base-200; }
+.listing-stepper :is(.active,.complete) { @apply bg-primary/10 text-primary; }
+.listing-stepper :is(.active,.complete) span { @apply bg-primary text-white; }
+.step-button { @apply ui-btn ui-btn-primary font-medium; }
+.step-button.secondary { @apply ui-btn-ghost bg-base-200; }
+.review-heading,.review-actions { @apply flex justify-between items-center flex-wrap gap-3 my-5; }
+.review-heading img { @apply w-32 h-24 object-cover rounded-box; }
+.review-grid { @apply grid grid-cols-2 md:grid-cols-3 gap-3; }
+.review-grid>div { @apply rounded-box p-4 bg-base-200 min-w-0 break-words; }
+.review-grid dt,.review-heading span { @apply text-slate-500 text-xs; }
+.review-description { @apply col-span-full; }

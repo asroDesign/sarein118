@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="estate">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,13 +57,15 @@
 
     <!-- Fonts -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Icons">
 
     <!-- Styles -->
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
-    <link rel="stylesheet" href="{{ asset('estate/panel.css') }}">
-    <link rel="stylesheet" href="{{ asset('estate/admin-spa.css') }}">
+    @if(request()->is('dashboard/*'))
+        <link rel="stylesheet" href="{{ asset('estate/ui.css') }}">
+    @else
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Icons">
+    @endif
 
 {{--        <script src='https://api.cedarmaps.com/cedarmaps.js/v1.8.0/cedarmaps.js'></script>--}}
 {{--        <link href='https://api.cedarmaps.com/cedarmaps.js/v1.8.0/cedarmaps.css' rel='stylesheet' />--}}
@@ -84,15 +86,10 @@
 
     <!-- Scripts -->
     @routes
-    <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ mix('js/app.js') }}" defer></script>
 </head>
 <body class=" antialiased" dir="rtl" style="font-family:bakh,IRANSans-web!important">
 @include('sweet::alert')
-@auth
-@if(auth()->user()->is_admin == 1)
-<a href="{{ route('estate.seo') }}" style="position:fixed;bottom:20px;left:20px;z-index:9999;background:#176b58;color:white;padding:12px 20px;border-radius:12px">مدیریت سئو</a>
-@endif
-@endauth
 @inertia
 
 {{--<script src="https://js.pusher.com/beams/1.0/push-notifications-cdn.js"></script>--}}

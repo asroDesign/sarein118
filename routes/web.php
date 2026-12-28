@@ -184,7 +184,7 @@ Route::namespace('App\Http\Controllers\Front')->group(function (){
     Route::post('ads/submit','EstateSubmissionController@store')->middleware('auth:sanctum')->name('adsStore');
 
     //blog
-    Route::get('blogs','EstateController@page')->name('blogsPage');
+    Route::get('blogs','EstateController@magazine')->name('blogsPage');
     Route::get('blog/{url}','EstateController@article')->name('blogShow');
 
     //user panel

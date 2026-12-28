@@ -60,22 +60,16 @@
                                     <td class="px-6 py-4 text-center text-gray-900">
                                         <span v-if="!getParam('trashed')" @click="editModel(item) "
                                               class="text-indigo-600 hover:text-indigo-900 cursor-pointer">
-                                            <svg class="inline" style="width:24px;height:24px" viewBox="0 0 24 24">
-                                                <path fill="currentColor"
-                                                      d="M23.5,17L18.5,22L15,18.5L16.5,17L18.5,19L22,15.5L23.5,17M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,17C12.5,17 12.97,16.93 13.42,16.79C13.15,17.5 13,18.22 13,19V19.45L12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5C17,4.5 21.27,7.61 23,12C22.75,12.64 22.44,13.26 22.08,13.85C21.18,13.31 20.12,13 19,13C18.22,13 17.5,13.15 16.79,13.42C16.93,12.97 17,12.5 17,12A5,5 0 0,0 12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17Z"/>
-                                            </svg>
+                                            <svg class="p-icon"><use href="/estate/solar.svg#i-edit"/></svg>
                                         </span>
                                         <span v-if="getParam('trashed')" @click="restoreItem(item.id) "
                                               class="text-indigo-600 hover:text-indigo-900 cursor-pointer">
-                                            <i class="material-icons inline">restore_from_trash</i>
+                                            <i class="inline-flex inline"><svg class="p-icon"><use href="/estate/solar.svg#i-restore"/></svg></i>
                                         </span>
                                         <button type="button"
                                               v-on:click="deleteUser(item.id)"
                                               class="text-red-600 hover:text-red-900">
-                                            <svg class="inline" style="width:24px;height:24px" viewBox="0 0 24 24">
-                                                <path fill="currentColor"
-                                                      d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
-                                            </svg>
+                                            <svg class="p-icon"><use href="/estate/solar.svg#i-delete"/></svg>
                                         </button>
                                     </td>
                                 </tr>
@@ -122,15 +116,7 @@
                             </div>
                             <div class="mt-2 col-span-6 md:col-span-3 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
                                 <div class="space-y-1 text-center">
-                                    <svg v-if="imageFiles.FilePreview===''"
-                                         class="mx-auto h-12 w-12 text-gray-400"
-                                         stroke="currentColor"
-                                         fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                                        <path
-                                            d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                                            stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round"/>
-                                    </svg>
+                                    <svg v-if="imageFiles.FilePreview===''" class="mx-auto h-12 w-12 text-gray-400"><use href="/estate/solar.svg#i-image"/></svg>
                                     <img class="w-32 h-32" v-else :src="imageFiles.FilePreview">
                                     <div class="flex text-sm text-gray-600">
                                         <label for="asasname_file"

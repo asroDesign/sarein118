@@ -8,7 +8,7 @@
                 <span>{{ index+1 }}</span><b>{{ label }}</b>
             </button>
         </div>
-        <div v-if="step===1" class="mt-5 md:mt-0 md:col-span-2">
+        <div v-if="step===1" class="mt-5 md:mt-0 md:col-span-3">
             <div class="shadow sm:rounded-md sm:overflow-hidden m-2">
                 <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
                     <div class="grid md:grid-cols-6 gap-6" >
@@ -189,15 +189,7 @@
                                 <div
                                     class="mt-2 flex flex-wrap justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
                                     <div class="space-y-1 text-center">
-                                        <svg v-if="imageFiles.imageFilePreview===''"
-                                             class="mx-auto h-12 w-12 text-gray-400"
-                                             stroke="currentColor"
-                                             fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                                            <path
-                                                d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                                                stroke-width="2" stroke-linecap="round"
-                                                stroke-linejoin="round"/>
-                                        </svg>
+                                        <svg v-if="imageFiles.imageFilePreview===''" class="mx-auto h-12 w-12 text-gray-400"><use href="/estate/solar.svg#i-image"/></svg>
                                         <img v-else :src="imageFiles.imageFilePreview">
                                         <div class="flex text-sm text-gray-600">
                                             <label for="pic"
@@ -246,11 +238,9 @@
                                 <video controls v-if="image.indexOf('video')>1">
                                     <source :src="image.split('@')[0]">
                                 </video>
-                                <span class="material-icons text-gray-600 shadow-md cursor-pointer text-red-500"
+                                <span class="inline-flex text-gray-600 shadow-md cursor-pointer text-red-500"
                                       @click="deleteGalleryRow(index)"
-                                      style="position: absolute;margin-top: 46px;">
-                                                        <i>close</i>
-                                                    </span>
+                                      style="position: absolute;margin-top: 46px;"><svg class="p-icon"><use href="/estate/solar.svg#i-close"/></svg></span>
                                 <jet-input-error v-if="$page.props.errorBags.adsStoreForm" :message="$page.props.errorBags.adsStoreForm[`gallery.${index}`]"
                                                  class="mt-2"/>
                             </div>
@@ -258,7 +248,7 @@
                     </div>
                 </div>
             </div>
-            <div class="flex justify-end p-4"><button type="button" class="step-button" @click="step=2">ادامه به امکانات ←</button></div>
+            <div class="flex justify-end p-4"><button type="button" class="step-button" @click="step=2">ادامه به امکانات</button></div>
         </div>
         <div v-else-if="step===2" class="md:col-span-3 mt-5">
             <div class="shadow sm:rounded-md sm:overflow-hidden m-2">
@@ -438,8 +428,8 @@
                         </div>
                     </div>
                     <div class="flex justify-between gap-3 pt-4">
-                        <button type="button" class="step-button secondary" @click="step=1">→ بازگشت به اطلاعات پایه</button>
-                        <button type="button" class="step-button" @click="step=3">بازبینی آگهی ←</button>
+                        <button type="button" class="step-button secondary" @click="step=1">بازگشت به اطلاعات پایه</button>
+                        <button type="button" class="step-button" @click="step=3">بازبینی آگهی</button>
                     </div>
                 </div>
             </div>
@@ -452,7 +442,7 @@
                 <div><dt>متراژ / اتاق / طبقه</dt><dd>{{ form.area || '—' }} متر / {{ form.rooms || '—' }} / {{ form.floor || '—' }}</dd></div><div><dt>ویژگی‌های انتخاب‌شده</dt><dd>{{ selectedPropertyNames || '—' }}</dd></div><div><dt>تعداد تصاویر گالری</dt><dd>{{ imageFiles.galleryFilePreview.length }}</dd></div>
                 <div class="review-description"><dt>توضیحات</dt><dd v-html="safeDescription"></dd></div>
             </dl>
-            <div class="review-actions"><button type="button" class="step-button secondary" @click="step=2">→ بازگشت به امکانات</button><button type="button" class="step-button secondary" @click="step=1">ویرایش اطلاعات پایه</button><button type="submit" class="step-button">ذخیره آگهی ←</button></div>
+            <div class="review-actions"><button type="button" class="step-button secondary" @click="step=2">بازگشت به امکانات</button><button type="button" class="step-button secondary" @click="step=1">ویرایش اطلاعات پایه</button><button type="submit" class="step-button">ذخیره آگهی</button></div>
         </section>
     </form>
 </template>
@@ -623,21 +613,3 @@ export default {
     }
 }
 </script>
-
-<style scoped>
-.listing-stepper{display:flex;direction:rtl;gap:12px;justify-content:center;margin:18px 10px 8px}
-.listing-stepper button{display:flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;color:#64748b}
-.listing-stepper button span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eef2f7;font-weight:700}
-.listing-stepper button.active,.listing-stepper button.complete{border-color:#8ca8ee;color:#344b9a;background:#f5f7ff}
-.listing-stepper button.active span,.listing-stepper button.complete span{background:#596be8;color:#fff}
-.step-button{padding:11px 18px;border:0;border-radius:9px;background:#354d99;color:#fff;font-weight:600;cursor:pointer}
-.step-button.secondary{background:#eef1f7;color:#334155}
-.listing-review{margin:18px 8px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:24px}
-.review-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #edf0f4;padding-bottom:18px;margin-bottom:18px}
-.review-heading p{margin:0;color:#6674c2}.review-heading h2{margin:4px 0}.review-heading span{font-size:13px;color:#64748b}.review-heading img{width:130px;height:96px;object-fit:cover;border-radius:10px}
-.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.review-grid>div{padding:14px;background:#f8f9fc;border-radius:10px;min-width:0}.review-grid dt{font-size:12px;color:#64748b}.review-grid dd{margin:7px 0 0;overflow-wrap:anywhere}.review-grid .review-description{grid-column:1/-1}.review-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
-label{
-    padding:10px 0
-}
-@media(max-width:700px){.listing-stepper{gap:5px}.listing-stepper button{padding:8px;font-size:11px}.listing-stepper button span{width:24px;height:24px}.review-grid{grid-template-columns:1fr 1fr}.review-actions{flex-wrap:wrap}.review-actions button{flex:1}.review-heading img{width:90px;height:75px}}
-</style>

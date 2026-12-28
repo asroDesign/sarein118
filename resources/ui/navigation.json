@@ -1,0 +1,116 @@
+[
+  {
+    "href": "/dashboard",
+    "label": "نمای کلی",
+    "icon": "grid",
+    "group": "میز کار"
+  },
+  {
+    "href": "/dashboard/ads",
+    "label": "مدیریت آگهی‌ها",
+    "icon": "list",
+    "group": null
+  },
+  {
+    "href": "/dashboard/packages",
+    "label": "بسته‌های آگهی",
+    "icon": "box",
+    "group": null
+  },
+  {
+    "href": "/dashboard/referrals",
+    "label": "مشتریان معرفی‌شده",
+    "icon": "referral",
+    "group": null
+  },
+  {
+    "href": "/dashboard/users",
+    "label": "کاربران",
+    "icon": "users",
+    "group": null
+  },
+  {
+    "href": "/dashboard/tickets",
+    "label": "پشتیبانی",
+    "icon": "chat",
+    "group": null
+  },
+  {
+    "href": "/dashboard/categories",
+    "label": "دسته‌بندی املاک",
+    "icon": "folder",
+    "group": "مدیریت املاک"
+  },
+  {
+    "href": "/dashboard/types",
+    "label": "انواع معامله",
+    "icon": "sort",
+    "group": null
+  },
+  {
+    "href": "/dashboard/properties",
+    "label": "ویژگی‌های ملک",
+    "icon": "sliders",
+    "group": null
+  },
+  {
+    "href": "/dashboard/forms",
+    "label": "فرم‌ها و فیلدها",
+    "icon": "form",
+    "group": null
+  },
+  {
+    "href": "/dashboard/setting/main",
+    "label": "تنظیمات عمومی",
+    "icon": "settings",
+    "group": "تنظیمات و ارتباطات"
+  },
+  {
+    "href": "/dashboard/setting/system",
+    "label": "تنظیمات سامانه",
+    "icon": "system",
+    "group": null
+  },
+  {
+    "href": "/dashboard/seo",
+    "label": "مدیریت سئو",
+    "icon": "seo",
+    "group": null
+  },
+  {
+    "href": "/dashboard/sms",
+    "label": "پیامک‌ها",
+    "icon": "sms",
+    "group": null
+  },
+  {
+    "href": "/dashboard/sms/contacts",
+    "label": "مخاطبان پیامکی",
+    "icon": "contacts",
+    "group": null
+  },
+  {
+    "href": "/dashboard/blogs",
+    "label": "مطالب و مجله",
+    "icon": "blog",
+    "group": "مدیریت محتوا"
+  },
+  {
+    "href": "/dashboard/blogs/category",
+    "label": "دسته‌های مجله",
+    "icon": "folder",
+    "group": null
+  },
+  {
+    "href": "/dashboard/faq",
+    "label": "پرسش‌های متداول",
+    "icon": "faq",
+    "group": null
+  },
+  {
+    "href": "/dashboard/faq-category",
+    "label": "دسته‌های پرسش‌ها",
+    "icon": "folder",
+    "group": null
+  }
+]

@@ -9,31 +9,31 @@
                     </div>
                     <div class="flex flex-wrap justify-around sm:mx-12">
                         <div class="items-center flex">
-                            <span class="material-icons mx-1">event</span>
+                            <span class="inline-flex mx-1"><svg class="p-icon"><use href="/estate/solar.svg#i-calendar"/></svg></span>
                             <p>{{new Date(messages.created_at).toLocaleDateString('fa-ir')}}</p>
                         </div>
                         <div class="items-center flex">
-                            <span class="material-icons mx-1">people</span>
+                            <span class="inline-flex mx-1"><svg class="p-icon"><use href="/estate/solar.svg#i-users"/></svg></span>
                             <p>{{departments.find(i=>i.id===messages.department).title}}</p>
                         </div>
                         <div class="items-center flex">
-                            <span class="material-icons mx-1">fireplace</span>
+                            <span class="inline-flex mx-1"><svg class="p-icon"><use href="/estate/solar.svg#i-fire"/></svg></span>
                             <p>{{priorities.find(i=>i.id===messages.priority).title}}</p>
                         </div>
                         <div class="items-center flex">
-                            <span class="material-icons mx-1">local_activity</span>
+                            <span class="inline-flex mx-1"><svg class="p-icon"><use href="/estate/solar.svg#i-ticket"/></svg></span>
                             <p>{{messages.statusText}}</p>
                         </div>
                     </div>
                 </div>
                 <div class="bg-gray-700 text-white items-center p-5 justify-between flex">
                     <div @click="response=!response" class="items-center flex cursor-pointer">
-                        <span class="material-icons">mode</span>
+                        <span class="inline-flex"><svg class="p-icon"><use href="/estate/solar.svg#i-edit"/></svg></span>
                         <p>پاسخ</p>
                     </div>
                     <div>
-                        <span v-if="!response" @click="response=!response" class="material-icons cursor-pointer">add</span>
-                        <span v-else @click="response=!response" class="material-icons cursor-pointer">remove</span>
+                        <span v-if="!response" @click="response=!response" class="inline-flex cursor-pointer"><svg class="p-icon"><use href="/estate/solar.svg#i-add"/></svg></span>
+                        <span v-else @click="response=!response" class="inline-flex cursor-pointer"><svg class="p-icon"><use href="/estate/solar.svg#i-minus"/></svg></span>
                     </div>
                 </div>
                 <div v-show="response===true" class="sm:p-6 p-3">
@@ -83,7 +83,7 @@
                         <div class="flex items-center">
                             <div class=" w-12 h-12 rounded-full text-center"
                                  :class="item.is_support===1 ? 'bg-gray-600 text-gray-100' : 'bg-gray-200 text-gray-400'">
-                                <span class="material-icons text-5xl">person</span>
+                                <span class="inline-flex text-5xl"><svg class="p-icon"><use href="/estate/solar.svg#i-user"/></svg></span>
                             </div>
                             <div class="text-lg self-center mx-2">
                                 <span v-if="item.user">{{item.user.fullName}}</span>
@@ -91,7 +91,7 @@
                             </div>
                         </div>
                         <div class="flex items-center">
-                            <span class="material-icons mx-2">schedule</span>
+                            <span class="inline-flex mx-2"><svg class="p-icon"><use href="/estate/solar.svg#i-clock"/></svg></span>
                             <p>{{new Date(item.created_at).toLocaleString('fa-ir')}}</p>
                         </div>
                     </div>
@@ -102,7 +102,7 @@
                        target="_blank"
                        :href="item.fileUrl"
                        class="flex items-center text-indigo-500 mt-3 ml-3">
-                        <span class="material-icons">attachment</span>
+                        <span class="inline-flex"><svg class="p-icon"><use href="/estate/solar.svg#i-file"/></svg></span>
                         مشاهده فایل
                     </a>
                 </div>

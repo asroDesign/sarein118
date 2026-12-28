@@ -14,11 +14,12 @@ export default {
             statusesText:[
                 {title:'منتشر شده',id:1},
                 {title:'منتشر نشده',id:0},
-                {title:'پیش نویش',id:-1},
+                {title:'پیش‌نویس',id:-1},
             ],
             tinymceScriptSrc:'/libs/tinymce/js/tinymce/tinymce.min.js',
             editorOptions: {
-                height: 500,
+                height: 400,
+                toolbar_mode: 'sliding',
                 plugins: '' +
                     'print preview paste importcss searchreplace autolink autosave save ' +
                     'directionality code visualblocks visualchars fullscreen image link media ' +
@@ -35,7 +36,7 @@ export default {
                     {title: 'Blue border', value: 'img_blue_border'},
                     {title: 'Red border', value: 'img_red_border'}
                 ],
-                menubar: 'file edit view insert format tools table tc help',
+                menubar: false,
                 toolbar: 'undo redo | ' +
                     'bold italic underline strikethrough | ' +
                     'fontselect fontsizeselect formatselect | ' +
@@ -48,7 +49,7 @@ export default {
                     'fullscreen  preview save print | ' +
                     'ltr rtl',
                 font_formats: 'Iran Sanse=IRANSans;B Titr=BTitr;B Nazanin=BNazanin;B Yekan=BYekan;',
-                content_css: '/css/app.css',
+                content_css: '/estate/ui.css',
                 image_title: true,
                 automatic_uploads: true,
                 /*
@@ -77,7 +78,7 @@ export default {
                     };
                     input.click();
                 },
-                content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
+                content_style: 'body { font-family:Estate,sans-serif; font-size:14px; padding:16px; line-height:2 }'
             }
         }
     },

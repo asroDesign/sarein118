@@ -3,6 +3,8 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use App\Models\{Advertising,Category,Province,Type};
 use App\Support\EstateSeo;
+use App\Models\Blog\{Blog, BlogCategory};
+use App\Support\ArticleHtml;
 use Illuminate\Http\Request;
 class EstateController extends Controller {
     public static function published() { return Advertising::where('status',1)->where('exp_date','>=',now()); }
@@ -31,18 +33,51 @@ class EstateController extends Controller {
     public function page(Request $request) {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
         $page=$request->path();
-        $titles=['about-us'=>'درباره ما','contact-us'=>'تماس با ما','blogs'=>'مجله املاک','login'=>'ورود به حساب کاربری'];
+        $titles=['about-us'=>'درباره ما','contact-us'=>'تماس با ما','login'=>'ورود به حساب کاربری'];
         $seo=EstateSeo::make();$seo['title']=($titles[$page]??'مجله املاک').' | '.$seo['brand'];$seo['schema']['name']=$seo['title'];
         if($page==='login')$seo['noindex']=true;
         $settings=EstateSeo::settings();
-        $blogs=$page==='blogs' ? \App\Models\Blog\Blog::where('status',1)->latest()->paginate(9) : null;
-        return view('estate.page',compact('page','seo','settings','blogs'));
+        return view('estate.page',compact('page','seo','settings'));
     }
-    public function article(Request $request,$url) {
+
+    public function magazine(Request $request)
+    {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
-        $blog=\App\Models\Blog\Blog::where('status',1)->where('url',$url)->firstOrFail();
-        $seo=EstateSeo::make();$seo['title']=$blog->title.' | '.$seo['brand'];$seo['description']=$blog->meta;$seo['schema']['name']=$blog->title;$seo['schema']['description']=$blog->meta;
-        return view('estate.article',compact('blog','seo'));
+        $request->validate(['q'=>'nullable|string|max:120', 'category'=>'nullable|integer|min:1', 'page'=>'nullable|integer|min:1']);
+        $query = Blog::published()->with('category:id,title');
+        if ($request->filled('category')) $query->where('category_id', $request->category);
+        if ($request->filled('q')) {
+            $query->where(function ($sub) use ($request) {
+                $term = '%'.$request->q.'%';
+                $sub->where('title','like',$term)->orWhere('meta','like',$term);
+            });
+        }
+        $blogs = $query->latest()->orderByDesc('id')->paginate(9, ['id','category_id','title','url','image_url','meta','created_at'])->withQueryString();
+        $categories = BlogCategory::whereHas('blogs', function ($q) { $q->published(); })->orderBy('title')->get(['id','title']);
+        $seo = EstateSeo::make();
+        $seo['title'] = 'مجله املاک | '.$seo['brand'];
+        $seo['description'] = 'مقاله‌ها و راهنمای خرید، فروش و اجاره ملک در سرعین';
+        $seo['schema'] = array_merge($seo['schema'], ['@type'=>'CollectionPage', 'name'=>$seo['title'], 'description'=>$seo['description']]);
+        return view('estate.magazine',compact('blogs','categories','seo'));
+    }
+
+    public function article(Request $request,$url)
+    {
+        if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
+        $blog = Blog::published()->with('category')->where('url',$url)->firstOrFail();
+        $content = ArticleHtml::render($blog->description);
+        $related = Blog::published()->where('category_id',$blog->category_id)->where('id','!=',$blog->id)
+            ->latest()->limit(3)->get(['title','url']);
+        $seo = EstateSeo::make();
+        $seo['title'] = $blog->title.' | '.$seo['brand'];
+        $seo['description'] = $blog->meta;
+        if ($blog->image_url) $seo['image'] = $blog->image;
+        $seo['schema'] = array_merge($seo['schema'], [
+            '@type'=>'BlogPosting', 'name'=>$blog->title, 'headline'=>$blog->title, 'description'=>$blog->meta,
+            'image'=>$seo['image'], 'datePublished'=>optional($blog->created_at)->toIso8601String(),
+            'dateModified'=>optional($blog->updated_at)->toIso8601String(),
+        ]);
+        return view('estate.article',compact('blog','content','related','seo'));
     }
     public function bookmark($id) {
         self::published()->findOrFail($id);
@@ -53,7 +88,8 @@ class EstateController extends Controller {
     }
     public function sitemap() {
         $ads=self::published()->where('seo_noindex',false)->select('id','updated_at')->get();
-        return response()->view('estate.sitemap',compact('ads'))->header('Content-Type','application/xml; charset=UTF-8');
+        $blogs = Blog::published()->get(['url','updated_at']);
+        return response()->view('estate.sitemap',compact('ads','blogs'))->header('Content-Type','application/xml; charset=UTF-8');
     }
     public function robots() { return response("User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /user\nDisallow: /login\nSitemap: ".url('/sitemap.xml')."\n",200)->header('Content-Type','text/plain'); }
 }

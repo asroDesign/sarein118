@@ -131,17 +131,18 @@ class IndexController extends Controller
     public function getBlogSideInfo()
     {
         $categories=BlogCategory::orderBy('title','ASC')->get();
-        $recent_blog=Blog::select(['id','title','url','status'])->latest()->get(10);
+        $recent_blog=Blog::published()->select(['id','title','url','status'])->latest()->limit(10)->get();
         return compact('categories','recent_blog');
     }
     public function getBlogList(Request $request)
     {
-        $dataList=Blog::with('category')->orderBy('id','DESC');
+        $request->validate(['category_id'=>'nullable|integer|min:1','page'=>'nullable|integer|min:1']);
+        $dataList=Blog::published()->with('category')->orderBy('id','DESC');
         if (array_key_exists('category_id',$request->all()) && !empty($request['category_id']))
         {
             $dataList=$dataList->where('category_id',$request['category_id']);
         }
-        $dataList=$dataList->paginate();
+        $dataList=$dataList->paginate()->withQueryString();
         $dataList->each(function ($query){
             $query->append(['thumImage']);
         });
@@ -150,7 +151,7 @@ class IndexController extends Controller
     }
     public function blogShow($url)
     {
-        $blog=Blog::with(['category','creator'])->firstWhere('url',$url);
+        $blog=Blog::published()->with(['category','creator'])->where('url',$url)->firstOrFail();
         return Inertia::render('Site/Blog/Show',compact('blog'));
     }
     public function share_product(Request $request)

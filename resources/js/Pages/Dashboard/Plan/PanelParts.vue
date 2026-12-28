@@ -33,7 +33,7 @@
                                               id="title"
                                               v-model="title"
                                        />
-                                       <span @click="panelForm.title.push(title),title=null,setRow()" class="material-icons" style="position: absolute;left: 0;top: 30px"><i>add_task</i></span>
+                                       <span @click="panelForm.title.push(title),title=null,setRow()" class="inline-flex" style="position: absolute;left: 0;top: 30px"><svg class="p-icon"><use href="/estate/solar.svg#i-add"/></svg></span>
                                        <jet-input-error v-if="$page.props.errorBags.panelForm" :message="$page.props.errorBags.panelForm['title']"
                                                         class="mt-2"/>
                                    </div>

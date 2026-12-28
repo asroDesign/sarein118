@@ -1,0 +1,43 @@
+import ApexCharts from 'apexcharts';
+
+const panel = document.querySelector('[data-activity]');
+const days = JSON.parse(panel.dataset.activity);
+const number = n => Math.round(n).toLocaleString('fa-IR');
+const date = new Intl.DateTimeFormat('fa-IR',{month:'numeric',day:'numeric'});
+const shared = {
+  fontFamily:'Estate, sans-serif',foreColor:'#74849b', toolbar:{show:false},
+  animations:{enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches}
+};
+const colors = ['#5d87ff','#49beff','#ffae1f'];
+const range = document.querySelector('#period');
+function options() {
+  const rows = days.slice(-Number(range.value));
+  return {
+    plotOptions:{bar:{borderRadius:rows.length===7 ? 4 : 2,columnWidth:rows.length===7 ? '55%' : '74%'}},
+    series:[{name:'ثبت آگهی',data:rows.map(d=>d.count)}, {name:'فعال از این تعداد',data:rows.map(d=>d.active)}],
+    xaxis:{categories:rows.map(d=>date.format(new Date(d.date+'T12:00:00'))),axisTicks:{show:false},axisBorder:{show:false},labels:{rotate:0,hideOverlappingLabels:true,trim:false}},
+    yaxis:{min:0,max:Math.max(4,...rows.map(d=>d.count)),forceNiceScale:true,labels:{formatter:number}},
+  };
+}
+const bars = new ApexCharts(panel,{
+  ...options(),chart:{...shared,type:'bar',height:280},colors,legend:{show:false},
+  stroke:{width:2,colors:['transparent']},
+  grid:{borderColor:'#e8edf4',strokeDashArray:4},dataLabels:{enabled:false},tooltip:{y:{formatter:number}}
+});
+bars.render();
+range.addEventListener('change',()=>bars.updateOptions(options()));
+const ring = document.querySelector('[data-distribution]');
+const series = JSON.parse(ring.dataset.distribution);
+if(series.some(Boolean)) new ApexCharts(ring,{
+  chart:{...shared,type:'donut',height:154,sparkline:{enabled:true}}, series,
+  colors:[colors[0],colors[2],'#e7efff'],labels:['فعال','در انتظار','سایر'],
+  dataLabels:{enabled:false},stroke:{width:2},tooltip:{y:{formatter:number}},
+  plotOptions:{pie:{donut:{size:'76%',labels:{show:true,name:{show:false},value:{offsetY:6,formatter:number},total:{show:true,formatter:()=>number(series.reduce((a,b)=>a+b,0))}}}}}
+}).render();
+const trend = document.querySelector('[data-trend]');
+new ApexCharts(trend,{
+  chart:{...shared,type:'area',height:64,sparkline:{enabled:true}},colors:['#13deb9'],
+  series:[{name:'استعلام قیمت ملک',data:days.slice(-7).map(d=>d.requests)}],
+  xaxis:{categories:days.slice(-7).map(d=>date.format(new Date(d.date+'T12:00:00')))},
+  yaxis:{min:0},stroke:{curve:'smooth',width:2.5},tooltip:{y:{formatter:number}}
+}).render();

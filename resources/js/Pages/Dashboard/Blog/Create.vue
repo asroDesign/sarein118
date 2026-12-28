@@ -4,29 +4,16 @@
         <template #dashboardContent>
             <div>
                 <div class="md:grid md:grid-cols-3 md:gap-6 bg-gray-300  rounded-lg">
-                    <div class="md:col-span-1 m-2">
-                        <div class="px-4 sm:px-0 text-justify">
-                            <h3 class="text-lg font-medium leading-6 text-gray-900">اطلاعات بلاگ جدید</h3>
-                            <p class="mt-1 text-sm text-gray-600">
-                                در این بخش می توانید بلاگ جدیدی را اضافه کنید.
-                            </p>
-                            <p class="mt-5 text-sm text-gray-600">
-                                در قسمت توضیحات مختصر دقت داشته باشید که از محتوای مناسبی استفاده کنید چرا که این قسمت توسط ربات های جستجوگر آنالیز خواهند شد پس باید به گونه ای باشد که کاربر را ترغیب به کلیک برروی لینک مربوط به محتوا کند.
-                            </p>
-                            <p class="mt-5 text-sm text-gray-600">
-                                در انتخاب کلمات کلیدی دقت داشته باشید، این کلمات بهتر است از بین کلمات کلیدی داخل متن استفاده شود
-                            </p>
-                            <p class="mt-5 text-sm text-red-500">
-                                جهت ایجاد کلمه کلیدی بعدی دکمه اینتر را فشار دهید
-                            </p>
-                        </div>
+                    <div>
+                        <h3 class="text-lg">نوشتن مقاله</h3>
+                        <p class="p-muted">برای افزودن هر کلمهٔ کلیدی، کلید ورود را بزنید.</p>
                     </div>
                     <div class="mt-5 md:mt-0 md:col-span-2">
                         <div class="shadow sm:rounded-md sm:overflow-hidden m-2">
                             <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
                                 <div class="grid md:grid-cols-6 gap-6">
                                     <div class="col-3 sm:col-span-3">
-                                        <label for="name" class="block text-sm font-medium text-gray-700">
+                                        <label for="title" class="block text-sm font-medium text-gray-700">
                                             عنوان فارسی:
                                         </label>
                                         <input type="text"
@@ -39,7 +26,7 @@
                                                          class="mt-2"/>
                                     </div>
                                     <div class="col-3 sm:col-span-3">
-                                        <label for="name" class="block text-sm font-medium text-gray-700">
+                                        <label for="e_name" class="block text-sm font-medium text-gray-700">
                                             عنوان انگلیسی:
                                         </label>
                                         <input type="text"
@@ -56,7 +43,7 @@
                                         <label for="keywords" class="block text-sm font-medium text-gray-700">
                                             کلمات کلیدی:
                                         </label>
-                                        <Multiselect mode="tags"
+                                        <Multiselect id="keywords" mode="tags"
                                                      v-model="blogForm.keyword"
                                                      :close-on-select="false"
                                                      :searchable="true"
@@ -69,10 +56,10 @@
                                                          class="mt-2"/>
                                     </div>
                                     <div class="col-12 sm:col-span-6">
-                                        <label for="description" class="block text-sm font-medium text-gray-700">
+                                        <label for="article-editor" class="block text-sm font-medium text-gray-700">
                                             توضیحات :
                                         </label>
-                                        <editor
+                                        <editor id="article-editor"
                                             v-model="blogForm.description"
                                             :tinymce-script-src="tinymceScriptSrc"
                                             :init="editorOptions"
@@ -81,12 +68,12 @@
                                                          class="mt-2"/>
                                     </div>
                                     <div class="col-12 sm:col-span-6">
-                                        <label for="description" ref="character_count" id="character_count" class="block text-sm font-medium text-gray-700">
-                                            توضیحات مختصر :
+                                        <label for="description"  class="block text-sm font-medium text-gray-700">
+                                            خلاصه مقاله ({{ (blogForm.meta || '').length }} از ۱۶۰)
                                         </label>
                                         <textarea v-model="blogForm.meta"
-                                                  @keyup="count_remaining_character()"
-                                                  placeholder="توضیحات مختصر (۱۵۰ کاراکتر)"
+                                                  maxlength="160"
+                                                  placeholder="توضیحات مختصر (۱۶۰ کاراکتر)"
                                                   id="description"
                                                   class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 mt-1 block w-full sm:text-sm border-gray-300 rounded-md border"
                                         > </textarea>
@@ -94,14 +81,14 @@
                                                          class="mt-2"/>
                                     </div>
                                     <div class="col-3 sm:col-span-3">
-                                        <label for="status" class="block text-sm font-medium text-gray-700">
+                                        <label for="province" class="block text-sm font-medium text-gray-700">
                                             دسته بندی:
                                         </label>
                                         <select id="province" name="province" ref="province"
                                                 v-model="blogForm.category_id"
                                                 autocomplete="province"
                                                 class="mt-1 block w-full py-2 px-6 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                                            <option value="null">انتخاب دسته بندی</option>
+                                            <option :value="null">انتخاب دسته بندی</option>
                                             <option v-for="item in categories" :key="item.id"
                                                     :value="item.id">
                                                 {{item.title}}
@@ -118,7 +105,7 @@
                                                 v-model="blogForm.status"
                                                 autocomplete="status"
                                                 class="mt-1 block w-full py-2 px-6 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                                            <option value="null">انتخاب وضعیت</option>
+                                            <option :value="null">انتخاب وضعیت</option>
 
                                             <option v-for="item in statusesText" :key="item.id"
                                                     :value="item.id">
@@ -132,15 +119,7 @@
                                         <div
                                             class="mt-2 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
                                             <div class="space-y-1 text-center">
-                                                <svg v-if="imageFiles.picPreview===''"
-                                                     class="mx-auto h-12 w-12 text-gray-400"
-                                                     stroke="currentColor"
-                                                     fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                                                    <path
-                                                        d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                                                        stroke-width="2" stroke-linecap="round"
-                                                        stroke-linejoin="round"/>
-                                                </svg>
+                                                <svg v-if="imageFiles.picPreview===''" class="mx-auto h-12 w-12 text-gray-400"><use href="/estate/solar.svg#i-image"/></svg>
                                                 <img v-else :src="imageFiles.picPreview">
                                                 <div class="flex text-sm text-gray-600">
                                                     <label for="pic"
@@ -149,7 +128,7 @@
                                                         <input id="pic"
                                                                name="pic"
                                                                type="file"
-                                                               accept="image/png,image/jpg,image/jpeg"
+                                                               accept="image/png,image/jpg,image/jpeg,image/webp"
                                                                @change="onFile1Change"
                                                                class="sr-only">
                                                     </label>
@@ -168,7 +147,7 @@
                                     <div class="col-6 sm:col-span-6 text-left">
                                         <button type="submit"
                                                 class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                                v-on:click="submitBlogForm">
+                                                :disabled="blogForm.processing" @click="submitBlogForm">
                                             ذخیره اطلاعات
                                         </button>
                                     </div>

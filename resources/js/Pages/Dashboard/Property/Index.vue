@@ -136,7 +136,7 @@
                                                          class="mt-2"/>
                                     </div>
                                     <div class="col-span-1 items-center self-center">
-                                        <span v-if="row>=2" class="material-icons self-center px-2 text-red-300 cursor-pointer" @click="removeItem(i-1)"><i>remove_circle_outline</i></span>
+                                        <span v-if="row>=2" class="inline-flex self-center px-2 text-red-300 cursor-pointer" @click="removeItem(i-1)"><svg class="p-icon"><use href="/estate/solar.svg#i-minus"/></svg></span>
                                     </div>
                                 </div>
                                 <div class="sm:col-span-6 border-b border-gray-500">

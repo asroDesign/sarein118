@@ -1,6 +1,6 @@
 @extends('estate.panel.layout')
 @section('panel-content')
-<div class="page-title"><div><p class="overline">مدیریت ملک</p><h1>{{ $title }}</h1><p>اطلاعات ملک‌ها و وضعیت انتشارشان را دنبال کنید.</p></div><a class="button" href="{{ route($admin ? 'dashboard.ads.create' : 'adsSubmit') }}">＋ ثبت آگهی جدید</a></div>
+<div class="page-title"><div><p class="overline">مدیریت ملک</p><h1>{{ $title }}</h1><p>اطلاعات ملک‌ها و وضعیت انتشارشان را دنبال کنید.</p></div><a class="button" href="{{ route($admin ? 'dashboard.ads.create' : 'adsSubmit') }}"><svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-add"/></svg> ثبت آگهی جدید</a></div>
 <div class="panel"><form method="get" class="panel-filter"><label for="panel-search">جستجو در آگهی‌ها<input id="panel-search" name="q" value="{{ request('q') }}" placeholder="عنوان یا توضیحات ملک"></label><label for="panel-state">وضعیت<select id="panel-state" name="state"><option value="">همه وضعیت‌ها</option>@foreach(['active'=>'فعال','pending'=>'در انتظار بررسی','paused'=>'متوقف','expired'=>'منقضی'] as $value=>$label)<option value="{{ $value }}" {{ request('state')===$value?'selected':'' }}>{{ $label }}</option>@endforeach</select></label><button class="button" type="submit">جستجو</button><a href="{{ url()->current() }}" class="text-link">پاک کردن فیلتر</a></form></div>
 <section class="panel"><div class="panel-section-title"><h2>فهرست آگهی‌ها</h2><span class="pill">{{ $ads->total() }} مورد</span></div>@include('estate.panel.table')@include('estate.pagination',['paginator'=>$ads])</section>
 @endsection
