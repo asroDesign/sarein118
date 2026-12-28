@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Providers;
+
+use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\ResetUserPassword;
+use App\Actions\Fortify\UpdateUserPassword;
+use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Models\User;
+use App\Repository\Eloquent\ConfirmRepository;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Fortify;
+
+class FortifyServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     *
+     * @return void
+     */
+    public function register()
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     *
+     * @return void
+     */
+    public function boot()
+    {
+        Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
+        Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
+        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(5)->by($request->mobile.$request->ip());
+        });
+
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+        $this->app->singleton(
+            \Laravel\Fortify\Contracts\RegisterResponse::class,
+            ConfirmRepository::class
+        );
+        $this->app->singleton(
+            \Laravel\Fortify\Contracts\LoginResponse::class,
+            \App\Repository\Eloquent\LoginResponse::class
+        );
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('mobile', $request->mobile)
+                ->first();
+            if ($user && $user->account_status!='active')
+            {
+                session()->flash('error','حساب کاربری شما فعال نمی باشد');
+                session()->flash('extraData',$request['mobile']);
+                session()->put('mobile_number',$request['mobile']);
+            }
+            if (
+                $user && $user->account_status=='active' &&
+                Hash::check($request->password, $user->password)
+            ) {
+                return $user;
+            }
+        });
+    }
+}

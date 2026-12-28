@@ -1,0 +1,1 @@
+@if($paginator->hasPages())<nav class="pagination" aria-label="صفحه‌بندی">@if(!$paginator->onFirstPage())<a rel="prev" href="{{ $paginator->previousPageUrl() }}">صفحه قبل</a>@endif<span>صفحه {{ $paginator->currentPage() }} از {{ $paginator->lastPage() }}</span>@if($paginator->hasMorePages())<a rel="next" href="{{ $paginator->nextPageUrl() }}">صفحه بعد</a>@endif</nav>@endif

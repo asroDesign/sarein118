@@ -1,0 +1,26 @@
+<?php
+namespace App\Support;
+use App\Models\Setting;
+use Illuminate\Support\Str;
+class EstateSeo {
+    public static function settings() { return Setting::pluck('value','key')->all(); }
+    public static function image($ad) {
+        if (!$ad->image_url) return asset('estate/house.svg');
+        if (Str::startsWith($ad->image_url, ['/estate/','https://','http://'])) return url($ad->image_url);
+        return \App\Lib\FileHelper::url($ad,'full',false);
+    }
+    public static function make($ad=null) {
+        $s=self::settings(); $brand=$s['COMPANY_NAME']??'خانه‌نو';
+        $canonical=$ad ? route('advertisingShow',$ad->id) : request()->url();
+        if (!$ad && ((int) request('page',1))>1) $canonical.='?page='.((int) request('page',1));
+        $title=$ad ? ($ad->seo_title ?: $ad->title.' | '.$brand) : ($s['SEO_HOME_TITLE']??'خرید، فروش و اجاره ملک | '.$brand);
+        if (!$ad && ((int) request('page',1))>1) $title.=' | صفحه '.((int) request('page',1));
+        $description=$ad ? ($ad->seo_description ?: Str::limit(trim(strip_tags($ad->description)),160,'')) : ($s['SEO_HOME_DESCRIPTION']??'خانه بعدی خود را پیدا کنید؛ آگهی‌های خرید، فروش و اجاره آپارتمان، ویلا و زمین با اطلاعات کامل.');
+        $image=$ad ? ($ad->seo_image ?: self::image($ad)) : url($s['SEO_SOCIAL_IMAGE']??'/images/logo.png');
+        if (Str::endsWith(strtolower(parse_url($image, PHP_URL_PATH) ?: ''), '.svg')) $image=asset('images/logo.png');
+        $noindex=$ad ? $ad->seo_noindex : count(request()->except('page'))>0;
+        $schema=['@context'=>'https://schema.org','@type'=>$ad?'RealEstateListing':'WebSite','name'=>$title,'description'=>$description,'url'=>$canonical,'inLanguage'=>'fa-IR'];
+        if ($ad) { $schema['datePosted']=$ad->created_at->toIso8601String(); $schema['image']=$image; $schema['about']=['@type'=>'Place','name'=>$ad->title,'address'=>['@type'=>'PostalAddress','streetAddress'=>$ad->address,'addressCountry'=>'IR']]; }
+        return compact('title','description','canonical','image','noindex','schema','brand');
+    }
+}

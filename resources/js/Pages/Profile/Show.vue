@@ -1,0 +1,67 @@
+<template>
+    <dashboard>
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                پروفایل
+            </h2>
+        </template>
+
+        <template #dashboardContent>
+            <div>
+                <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
+                    <div v-if="$page.props.jetstream.canUpdateProfileInformation">
+                        <update-profile-information-form :user="$page.props.user" />
+
+                        <jet-section-border />
+                    </div>
+
+                    <div v-if="$page.props.jetstream.canUpdatePassword">
+                        <update-password-form class="mt-10 sm:mt-0" />
+
+                        <jet-section-border />
+                    </div>
+
+                    <div v-if="$page.props.jetstream.canManageTwoFactorAuthentication">
+                        <two-factor-authentication-form class="mt-10 sm:mt-0" />
+
+                        <jet-section-border />
+                    </div>
+
+                    <logout-other-browser-sessions-form :sessions="sessions" class="mt-10 sm:mt-0" />
+
+                    <template v-if="$page.props.jetstream.hasAccountDeletionFeatures">
+                        <jet-section-border />
+
+                        <delete-user-form class="mt-10 sm:mt-0" />
+                    </template>
+                </div>
+            </div>
+        </template>
+    </dashboard>
+</template>
+
+<script>
+    import AppLayout from '@/Layouts/AppLayout'
+    import DeleteUserForm from './Partials/DeleteUserForm'
+    import JetSectionBorder from '@/Jetstream/SectionBorder'
+    import LogoutOtherBrowserSessionsForm from './Partials/LogoutOtherBrowserSessionsForm'
+    import TwoFactorAuthenticationForm from './Partials/TwoFactorAuthenticationForm'
+    import UpdatePasswordForm from './Partials/UpdatePasswordForm'
+    import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm'
+    import Dashboard from "../Dashboard";
+
+    export default {
+        props: ['sessions'],
+
+        components: {
+            Dashboard,
+            AppLayout,
+            DeleteUserForm,
+            JetSectionBorder,
+            LogoutOtherBrowserSessionsForm,
+            TwoFactorAuthenticationForm,
+            UpdatePasswordForm,
+            UpdateProfileInformationForm,
+        },
+    }
+</script>

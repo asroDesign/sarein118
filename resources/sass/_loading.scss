@@ -1,0 +1,184 @@
+.bullet-loading {
+    position: fixed;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    margin: auto;
+    background: rgba(256, 256, 265, 1);
+    z-index: 5060;
+
+    .bullet-loading-box {
+        position: fixed;
+        top: 50%;
+        right: 50%;
+        transform: translate(50%, -50%);
+        text-align: center;
+        overflow: hidden !important;
+        line-height: 22px;
+
+        .brand-logo {
+            position: relative;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            margin: 0 auto 32px;
+
+            @media (max-width: 992px) {
+                height: 40px;
+            }
+
+            img {
+                width: 100%;
+                height: 100%;
+                background-color: transparent;
+            }
+        }
+
+        .loader-bullets {
+            margin: auto auto auto -21px;
+            opacity: 0;
+            filter: alpha(opacity=0);
+            -webkit-animation: loading_dots_fadein .5s linear forwards;
+            animation: loading_dots_fadein .5s linear forwards;
+            direction: ltr;
+
+            .loader-bullet {
+                border-radius: 100%;
+                overflow: hidden;
+                background-color: #34b981;
+                width: 7px;
+                height: 7px;
+                display: inline-block;
+                vertical-align: middle;
+                margin: 0 4px;
+                -webkit-animation: loading_dots_middle_dots .5s ease-in-out infinite;
+                animation: loading_dots_middle_dots .5s ease-in-out infinite;
+
+                &:first-child {
+                    -webkit-animation: loading_dots_first_dot .5s ease-in-out infinite;
+                    animation: loading_dots_first_dot .5s ease-in-out infinite;
+                    opacity: 0;
+                    -webkit-transform: translate(-14px);
+                    transform: translate(-14px);
+                }
+
+                &:last-child {
+                    -webkit-animation: loading_dots_last_dot .5s ease-in-out infinite;
+                    animation: loading_dots_last_dot .5s ease-in-out infinite;
+                }
+            }
+        }
+    }
+}
+
+@keyframes loading_dots_fadein {
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes loading_dots_first_dot {
+    to {
+        -webkit-transform: translateX(14px);
+        transform: translateX(14px);
+        opacity: 1
+    }
+}
+
+@keyframes loading_dots_middle_dots {
+    to {
+        -webkit-transform: translateX(14px);
+        transform: translateX(14px)
+    }
+}
+
+@keyframes loading_dots_last_dot {
+    to {
+        -webkit-transform: translateX(28px);
+        transform: translateX(28px);
+        opacity: 0
+    }
+}
+
+@-moz-keyframes sc-pending {
+    to {
+        background-position: 16px 0
+    }
+}
+
+@-webkit-keyframes sc-pending {
+    to {
+        background-position: 16px 0
+    }
+}
+
+@-o-keyframes sc-pending {
+    to {
+        background-position: 16px 0
+    }
+}
+
+@keyframes sc-pending {
+    to {
+        background-position: 16px 0
+    }
+}
+
+@mixin loadingBarAnimate($animateName) {
+    background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAMElEQVQoU2P434CADGgALIZfGkkBdmm4AlzSUAW4pcEK8EljyqJJYygYqdLoCjBlAalbv4Hzd/xyAAAAAElFTkSuQmCC) !important;
+    background-repeat: repeat !important;
+    -moz-animation: $animateName .5s linear infinite;
+    -webkit-animation: $animateName .5s linear infinite;
+    -o-animation: $animateName .5s linear infinite;
+    animation: $animateName .5s linear infinite
+}
+
+@mixin secondaryLoadingBar() {
+    @include loadingBarAnimate(sc-pending);
+    background-color: #1f3b64;
+}
+
+@mixin primaryLoadingBar() {
+    @include loadingBarAnimate(sc-pending);
+    background-color: #43d477;
+}
+
+@mixin grayLoadingBar() {
+    @include loadingBarAnimate(sc-pending);
+    background-color: #ececec;
+}
+
+.loadingbar {
+    &.primary {
+        @include primaryLoadingBar();
+
+        &:hover {
+            @include primaryLoadingBar();
+        }
+    }
+
+    // orange loading bar
+    &.secondary {
+        @include secondaryLoadingBar();
+        opacity: 0.75;
+
+        &:hover {
+            @include secondaryLoadingBar();
+            opacity: 0.95;
+        }
+    }
+
+    // gray loading bar
+    &.gray {
+        @include grayLoadingBar();
+        opacity: 0.75;
+
+        &:hover {
+            @include grayLoadingBar();
+            opacity: 0.95;
+        }
+    }
+}
