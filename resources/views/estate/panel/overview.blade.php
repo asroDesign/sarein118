@@ -26,8 +26,13 @@
     @endforeach
 </div>
 @if($admin)
+    <div class="metric-grid">
+        @foreach([['property-requests?state=due','موعد پیگیری','due'],['visits?state=pending','رزرو در انتظار','visits'],['insights#reports','گزارش بررسی‌نشده','reports'],['ads?state=expiring','انقضا تا ۷ روز','expiring']] as [$url,$label,$key])
+            <a class="panel" href="/dashboard/{{ $url }}">{{ $label }}<strong class="text-primary text-xl">{{ number_format($stats[$key]) }}</strong></a>
+        @endforeach
+    </div>
     <section class="panel lead-summary">
-        <div><h2>درخواست‌های ملک</h2><small>ثبت‌شده از صفحه اصلی</small></div>
+        <div><h2>درخواست‌های ملک</h2><small>فرم اصلی و صفحات ملک</small></div>
         <div>کل درخواست‌ها <b>{{ number_format($stats['requests']->total) }}</b></div>
         <div>۷ روز اخیر <b>{{ number_format($stats['requests']->weekly) }}</b></div>
         <a href="{{ route('dashboard.requests.index',['state'=>'pending']) }}">در انتظار تماس <b>{{ number_format($stats['requests']->pending) }}</b></a>

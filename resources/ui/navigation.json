@@ -13,10 +13,12 @@
   },
   {
     "href": "/dashboard/property-requests",
-    "label": "درخواست‌های ملک",
+    "label": "مشتریان و درخواست‌ها",
     "icon": "phone",
     "group": null
   },
+  {"href":"/dashboard/visits","label":"تقویم بازدیدها","icon":"calendar","group":null},
+  {"href":"/dashboard/insights","label":"تحلیل و گزارش‌ها","icon":"grid","group":null},
   {
     "href": "/dashboard/packages",
     "label": "بسته‌های آگهی",

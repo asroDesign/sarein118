@@ -274,6 +274,16 @@ class Advertising extends Model
 
     protected static function boot()
     {
+        self::saved(function ($ad) {
+            if ((int)$ad->status !== 1 || !$ad->exp_date || Carbon::parse($ad->exp_date)->isPast()) return;
+            if (!$ad->wasRecentlyCreated && !$ad->wasChanged(['amount','agreement_amount','status','exp_date'])) return;
+            $prices = \Illuminate\Support\Facades\DB::table('listing_prices')->where('listing_id',$ad->id);
+            $last = $prices->latest('id')->first();
+            $amount = $ad->agreement_amount ? null : $ad->amount;
+            if (!$last || (string)$last->amount !== (string)$amount) {
+                $prices->insert(['listing_id'=>$ad->id,'amount'=>$amount,'created_at'=>now()]);
+            }
+        });
         self::restored(function ($ads){
             $ads->bookmarks()->each(function ($bookmark){
                 if ($bookmark) $bookmark->restore();

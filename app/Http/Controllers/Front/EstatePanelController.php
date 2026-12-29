@@ -15,7 +15,7 @@ class EstatePanelController extends Controller
         abort_unless((int)$request->user()->is_admin===1,403);
         return redirect('/dashboard');
     }
-    private function admin(Request $request)
+    protected function admin(Request $request)
     {
         $admin=$request->is('dashboard') || $request->is('dashboard/*');
         abort_if($admin && (int)$request->user()->is_admin!==1,403);
@@ -27,7 +27,7 @@ class EstatePanelController extends Controller
         if(!$admin)$query->where('user_id',auth()->id());
         return $query;
     }
-    private function render(Request $request,$view,array $data=[])
+    protected function render(Request $request,$view,array $data=[])
     {
         $admin=$this->admin($request);
         if($request->header('X-Inertia'))return \Inertia\Inertia::location($request->fullUrl());
@@ -38,6 +38,10 @@ class EstatePanelController extends Controller
         $admin=$this->admin($request);$base=$this->ads($admin);
         $stats=['all'=>(clone $base)->count(),'active'=>(clone $base)->where('status',1)->where('exp_date','>=',now())->count(),'pending'=>(clone $base)->where('status',0)->count(),'fourth'=>$admin?User::count():DB::table('ads_book_marks')->where('user_id',auth()->id())->count()];
         if ($admin) {
+            $stats['due'] = DB::table('property_requests')->where('follow_at','<=',now())->count();
+            $stats['visits'] = DB::table('estate_visits')->where('state','pending')->count();
+            $stats['reports'] = DB::table('listing_reports')->whereNull('resolved_at')->count();
+            $stats['expiring'] = Advertising::published()->where('exp_date','<=',now()->addDays(7))->count();
             $stats['requests'] = DB::table('property_requests')->selectRaw(
                 'COUNT(*) as total, COUNT(*) - COUNT(contacted_at) as pending, COUNT(CASE WHEN created_at >= ? THEN 1 END) as weekly',
                 [today()->subDays(6)]
@@ -65,32 +69,6 @@ class EstatePanelController extends Controller
         }
         return $this->render($request,'overview',compact('stats','ads','messages','openTickets','activity')+['title'=>$admin?'نمای کلی مدیریت':'خانهٔ من']);
     }
-    public function propertyRequests(Request $request)
-    {
-        abort_unless($this->admin($request), 403);
-        $request->validate(['state'=>'nullable|in:pending,contacted']);
-        $query = DB::table('property_requests as r')
-            ->join('cities', 'cities.id', '=', 'r.city_id')
-            ->join('categories', 'categories.id', '=', 'r.category_id')
-            ->select('r.*','cities.title as city','categories.title as category');
-        if ($request->state === 'pending') $query->whereNull('r.contacted_at');
-        if ($request->state === 'contacted') $query->whereNotNull('r.contacted_at');
-        return $this->render($request,'requests',[
-            'title'=>'درخواست‌های ملک',
-            'leads'=>$query->orderByDesc('r.id')->paginate(15)->withQueryString(),
-        ]);
-    }
-
-    public function contacted(Request $request, $id)
-    {
-        abort_unless($this->admin($request), 403);
-        $request->validate(['contacted'=>'required|boolean']);
-        $query = DB::table('property_requests')->where('id',$id);
-        abort_unless($query->exists(), 404);
-        $query->update(['contacted_at'=>$request->boolean('contacted') ? now() : null,'updated_at'=>now()]);
-        return back()->with('success','وضعیت پیگیری درخواست ثبت شد.');
-    }
-
     public function label(Request $request, $id)
     {
         abort_unless($this->admin($request), 403);
@@ -104,7 +82,7 @@ class EstatePanelController extends Controller
     public function listings(Request $request)
     {
         $admin=$this->admin($request);
-        $request->validate(['q'=>'nullable|string|max:120','state'=>['nullable',Rule::in(['active','pending','expired','paused','featured','certified'])]]);
+        $request->validate(['q'=>'nullable|string|max:120','state'=>['nullable',Rule::in(['active','pending','expired','expiring','paused','featured','certified'])]]);
         $query=$this->ads($admin)->with(['category','province','type']);
         if($request->filled('q'))$query->where(function($q)use($request){$q->where('title','like','%'.$request->q.'%')->orWhere('description','like','%'.$request->q.'%');});
         if($request->state==='active')$query->where('status',1)->where('exp_date','>=',now());
@@ -112,6 +90,7 @@ class EstatePanelController extends Controller
         if($request->state==='paused')$query->where('status',2);
         if($request->state==='featured')$query->where('is_vip',1);
         if($request->state==='certified')$query->where('is_certified',1);
+        if($request->state==='expiring')$query->published()->where('exp_date','<=',now()->addDays(7));
         if($request->state==='expired')$query->where('exp_date','<',now());
         $ads=$query->latest()->paginate(12)->withQueryString();
         return $this->render($request,'listings',compact('ads')+['title'=>$admin?'مدیریت آگهی‌ها':'آگهی‌های من']);

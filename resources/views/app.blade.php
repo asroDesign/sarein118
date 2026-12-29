@@ -10,7 +10,7 @@
     <link rel='shortcut icon' type='image/x-icon' href="{{ setting_cash()['companyLogo'] ?? '/images/logo.png' }}">
     <link rel="canonical" href="{{url('/')}}" />
     <meta name="theme-color" content="#FFF">
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="/estate.webmanifest">
     <!-- Windows Phone -->
     <meta name="msapplication-starturl" content="{{url('/')}}">
     <meta name="msapplication-TileColor" content="#FFF">

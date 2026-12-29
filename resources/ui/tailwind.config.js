@@ -16,6 +16,12 @@ module.exports = {
       '--rounded-box':'0.75rem','--rounded-btn':'0.425rem','--rounded-badge':'0.35rem',
       '--btn-focus-scale':'1','--btn-text-case':'none','--btn-border':'1px','--tab-radius':'0.4rem',
       '--animation-btn':'0.15s','--animation-input':'0.15s'
+    }}, { 'estate-night': {
+      'color-scheme':'dark', primary:'#a4adff','primary-content':'#10172c',secondary:'#94a6be','secondary-content':'#141c2a',
+      accent:'#83caff','accent-content':'#14223a',neutral:'#ecf1ff','neutral-content':'#172035',
+      'base-100':'#1b263e','base-200':'#10192b','base-300':'#364762','base-content':'#e2e9f7',
+      info:'#7dd3fc',success:'#4ade80',warning:'#facc15',error:'#fda4af',
+      '--rounded-box':'0.75rem','--rounded-btn':'0.425rem','--rounded-badge':'0.35rem','--btn-focus-scale':'1'
     }}]
   }
 }

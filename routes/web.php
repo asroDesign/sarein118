@@ -176,9 +176,15 @@ Route::namespace('App\Http\Controllers\Front')->group(function (){
     });
     Route::get('','EstateController@index')->name('main');
     Route::post('property-requests','EstateController@requestProperty')
-        ->middleware('throttle:5,10')->name('estate.requests.store');
+        ->middleware('throttle:5,10,estate-request')->name('estate.requests.store');
     Route::get('location/{city}','EstateController@index')->name('user_location_main_page');
     Route::get('location/{city}/{cat_url}','EstateController@index')->name('categoryPage');
+    Route::post('advertising/{id}/inquiry','EstateInteractionController@inquiry')->whereNumber('id')->middleware('throttle:5,10,estate-inquiry');
+    Route::post('advertising/{id}/report','EstateInteractionController@report')->whereNumber('id')->middleware('throttle:5,10,estate-report');
+    Route::post('estate/event','EstateInteractionController@event')->middleware('throttle:60,1,estate-event');
+    Route::get('estate-hints','EstateInteractionController@hints')->middleware('throttle:90,1,estate-hints');
+    Route::get('compare','EstateInteractionController@compare');
+    Route::get('property-tools','EstateInteractionController@tools');
     Route::get('advertising/{id}','EstateController@show')->name('advertisingShow');
     Route::post('share_ads','IndexController@share_product')->name('advertisingShare');
 
@@ -246,8 +252,17 @@ Route::get('/login', [\App\Http\Controllers\Front\EstateController::class,'page'
 Route::middleware(['auth:sanctum','verified'])->group(function () {
     $panel = \App\Http\Controllers\Front\EstatePanelController::class;
     Route::get('/dashboard', [$panel,'index'])->name('dashboard.main');
-    Route::get('/dashboard/property-requests', [$panel,'propertyRequests'])->name('dashboard.requests.index');
-    Route::patch('/dashboard/property-requests/{id}', [$panel,'contacted'])->whereNumber('id')->name('dashboard.requests.contacted');
+    $crm = \App\Http\Controllers\Front\EstateCrmController::class;
+    Route::get('/dashboard/property-requests/export', [$crm,'export']);
+    Route::get('/dashboard/property-requests/{id}', [$crm,'lead'])->whereNumber('id');
+    Route::get('/dashboard/visits', [$crm,'visits']);
+    Route::post('/dashboard/visits', [$crm,'slots']);
+    Route::patch('/dashboard/visits/{id}', [$crm,'changeVisit'])->whereNumber('id');
+    Route::delete('/dashboard/visit-slots/{id}', [$crm,'removeSlot'])->whereNumber('id');
+    Route::get('/dashboard/insights', [$crm,'insights']);
+    Route::patch('/dashboard/reports/{id}', [$crm,'resolve'])->whereNumber('id');
+    Route::get('/dashboard/property-requests', [$crm,'propertyRequests'])->name('dashboard.requests.index');
+    Route::patch('/dashboard/property-requests/{id}', [$crm,'contacted'])->whereNumber('id')->name('dashboard.requests.contacted');
     Route::patch('/dashboard/estate-listing/{id}/label', [$panel,'label'])->whereNumber('id')->name('dashboard.ads.label');
     Route::get('/dashboard/ads', [$panel,'listings'])->name('dashboard.ads.list');
     Route::get('/dashboard/ads/edit/{id}', [$panel,'edit'])->name('dashboard.ads.view');

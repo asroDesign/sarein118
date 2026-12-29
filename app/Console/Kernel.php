@@ -24,7 +24,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('estate:reminders')->everyFiveMinutes()->withoutOverlapping(15);
+        $schedule->command('estate:matches')->hourly()->withoutOverlapping(55);
     }
 
     /**
