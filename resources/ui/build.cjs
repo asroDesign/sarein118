@@ -18,3 +18,5 @@ const symbols = Object.entries(names).map(([id,name])=>{
 });
 writeFileSync(output+'solar.svg',`<svg xmlns="http://www.w3.org/2000/svg"><!-- Solar by 480 Design, via Iconify, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ -->${symbols.join('\n')}</svg>`);
 require('esbuild').buildSync({entryPoints:['charts.js'],outfile:output+'charts.js',bundle:true,supported:{'template-literal':false},minify:true,legalComments:'inline'});
+// Inline a standalone Solar glyph in the public call link.
+writeFileSync(output+'phone.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24"><!-- Solar by 480 Design, via Iconify, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ -->${icons['phone-calling-rounded-bold'].body}</svg>`);

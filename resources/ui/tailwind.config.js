@@ -1,14 +1,6 @@
 module.exports = {
   content: ['../views/estate/**/*.blade.php', '../js/Layouts/EstateAdminLayout.vue','../js/Pages/Dashboard.vue'],
   theme: { extend: {
-    keyframes: {
-      'phone-ring': {
-        '0%, 24%, 100%': { transform: 'rotate(0deg)' },
-        '6%, 18%': { transform: 'rotate(-15deg)' },
-        '12%': { transform: 'rotate(15deg)' }
-      }
-    },
-    animation: { 'phone-ring': 'phone-ring 2.6s ease-in-out infinite' },
     fontFamily: { sans: ['Estate','IRANSans-web','sans-serif'] },
     boxShadow: { sheet:'0 2px 10px rgba(38,55,91,.075)', action:'0 3px 8px rgba(105,108,255,.25)' }
   } },

@@ -188,11 +188,6 @@ html { @apply scroll-pt-24; }
 .estate-site .nav-actions .button { @apply max-sm:px-2 max-sm:text-xs; }
 .estate-site .nav-actions .p-icon { @apply max-sm:hidden; }
 .estate-site footer { @apply text-slate-200 pt-10 pb-[calc(6rem+env(safe-area-inset-bottom))]; }
-.estate-site .floating-call {
-    @apply ui-btn fixed left-4 sm:left-6 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40
-        h-12 px-5 gap-2 rounded-full border-0 bg-blue-600 text-white text-base font-bold tracking-wide
-        shadow-lg shadow-blue-900/25 hover:bg-blue-700 focus-visible:outline-blue-600;
-}
 .footer-grid { @apply grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-6; }
 .footer-grid>div { @apply grid gap-2 content-start first:max-md:col-span-full; }
 .footer-grid :is(strong,.brand) { @apply text-white; }

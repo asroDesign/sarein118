@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "node build.cjs && tailwindcss -i theme.css -o ../../public/estate/ui.css --minify"
+    "build": "node build.cjs && tailwindcss -i theme.css -o ../../public/estate/ui.css --minify && tailwindcss -i call.css -o ../../public/estate/call.css --minify"
   },
   "devDependencies": {
     "@iconify-json/solar": "^1.2.18",

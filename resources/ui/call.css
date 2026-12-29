@@ -1,0 +1,22 @@
+body a.floating-call {
+    @apply fixed left-4 sm:left-6 bottom-4 z-50 inline-flex items-center gap-3 rounded-full
+        pl-2 pr-5 py-2 bg-blue-600 text-white font-bold text-lg tracking-wide no-underline
+        shadow-lg shadow-blue-900/30 hover:bg-blue-700 hover:text-white focus-visible:outline-blue-600;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+.floating-call > span {
+    @apply grid place-items-center w-10 h-10 bg-white text-blue-600 rounded-full;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .floating-call > span { animation: call-pulse 2.4s ease-out infinite; }
+    .floating-call svg { animation: phone-ring 2.4s ease-in-out infinite; }
+}
+@keyframes phone-ring {
+    0%, 30%, 100% { transform: rotate(0); }
+    6%, 18% { transform: rotate(-18deg); }
+    12%, 24% { transform: rotate(18deg); }
+}
+@keyframes call-pulse {
+    0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 55%); }
+    55%, 100% { box-shadow: 0 0 0 9px rgb(255 255 255 / 0%); }
+}

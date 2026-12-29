@@ -19,8 +19,5 @@
 <header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="{{ $seo['brand'] }}، صفحه اصلی"><span class="brand-mark"><svg class="p-icon"><use href="/estate/solar.svg#i-home"/></svg></span><span>{{ $seo['brand'] }}<small>آغاز یک جای بهتر</small></span></a><nav aria-label="منوی اصلی"><a href="/#listings">جستجوی ملک</a><a href="/blogs">مجله املاک</a><a href="/about-us">درباره ما</a><a href="/contact-us">تماس با ما</a></nav><div class="nav-actions"><a href="{{ auth()->check()?'/user/dashboard':'/login' }}">حساب کاربری</a><a class="button" href="/ads/submit"><svg class="p-icon"><use href="/estate/solar.svg#i-add"/></svg> ثبت آگهی</a></div></div></header>
 <main id="main">@yield('content')</main>
 <footer><div class="wrap footer-grid"><div><a class="brand" href="/">{{ $seo['brand'] }}</a><p>هر خانه، شروع یک داستان تازه است.<br>ملک مناسب خود را با اطلاعات روشن و انتخاب آگاهانه پیدا کنید.</p></div><div><strong>همراه شما</strong><a href="/#listings">مشاهده آگهی‌ها</a><a href="/ads/submit">ثبت ملک شما</a></div><div><strong>بیشتر بدانید</strong><a href="/blogs">مجله املاک</a><a href="/about-us">درباره ما</a><a href="/contact-us">تماس با ما</a>@auth @if(auth()->user()->is_admin == 1)<a href="/dashboard/seo">مدیریت سئو</a>@endif @endauth</div></div><div class="wrap footer-bottom">خرید، فروش و اجاره املاک <span>خانه‌ای برای زندگی، فضایی برای آینده</span></div></footer>
-<a class="floating-call" href="tel:09120723513" aria-label="تماس با 09120723513" dir="ltr">
-    <svg class="p-icon motion-safe:animate-phone-ring" aria-hidden="true"><use href="/estate/solar.svg#i-phone"/></svg>
-    <span>09120723513</span>
-</a>
+@include('estate.floating-call')
 </body></html>

@@ -91,6 +91,9 @@
 <body class=" antialiased" dir="rtl" style="font-family:bakh,IRANSans-web!important">
 @include('sweet::alert')
 @inertia
+@unless(request()->is('dashboard', 'dashboard/*', 'user', 'user/*'))
+    @include('estate.floating-call')
+@endunless
 
 {{--<script src="https://js.pusher.com/beams/1.0/push-notifications-cdn.js"></script>--}}
 
