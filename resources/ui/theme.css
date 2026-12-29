@@ -83,10 +83,10 @@
 .metric-grid .metric { @apply flex items-center gap-3 md:gap-5 flex-col sm:flex-row text-xs sm:text-sm font-bold rounded-box py-5 px-3 md:px-6 text-center sm:text-right transition-shadow hover:shadow-action; }
 .metric img,.estate-panel .metric .p-icon { @apply w-11 h-11 sm:w-12 sm:h-12; }
 .metric strong { @apply block text-2xl mt-1; }
-.metric.blue { @apply bg-[#e6efff] text-[#3966d6]; }
-.metric.mint { @apply bg-[#ddfaf3] text-[#008873]; }
-.metric.gold { @apply bg-[#fff2dc] text-[#b06b08]; }
-.metric.purple { @apply bg-[#eee8ff] text-[#7553d4]; }
+.metric.blue { @apply bg-[#e6efff] text-[#244eb5]; }
+.metric.mint { @apply bg-[#ddfaf3] text-[#006956]; }
+.metric.gold { @apply bg-[#fff2dc] text-[#884c03]; }
+.metric.purple { @apply bg-[#eee8ff] text-[#5d39b5]; }
 .dashboard-columns { @apply grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(330px,1fr)]; }
 .estate-panel .breakdown { @apply flex-row items-center justify-between; }
 .breakdown [data-distribution] { @apply w-[48%] max-w-[154px] text-center text-xs; }
@@ -150,8 +150,6 @@
 .s118-empty { @apply col-span-full text-center; }
 .s118-seo-aside,.s118-faq-list { @apply grid gap-4; }
 .s118-seo-inner { @apply lg:grid-cols-[2fr_1fr]; }
-.s118-final-cta { @apply bg-primary text-white; }
-.s118-final-cta .s118-eyebrow { @apply text-indigo-100; }
 .s118-final-actions { @apply lg:justify-end; }
 .magazine { @apply py-10 space-y-6; }
 .magazine h1 { @apply text-2xl md:text-3xl; }
@@ -299,25 +297,17 @@ html { @apply scroll-pt-24; }
     .estate-site .gallery img { @apply h-60 object-contain; }
     .estate-site .panel { @apply shadow-none break-inside-avoid; }
 }
-.jalali { @apply bg-white w-80 max-w-[95vw] m-auto p-5 rounded-box shadow-xl text-sm text-center; }
-.jalali::backdrop { @apply bg-slate-900/40; }
-.jalali .days { @apply grid grid-cols-7 gap-1 my-4; }
-.jalali button { @apply text-primary rounded-lg hover:bg-primary/10 disabled:opacity-30; }
-.jalali .days button { @apply aspect-square; }
-.jalali .days .selected { @apply bg-primary text-white; }
 .mobile-dock { @apply sm:hidden fixed z-40 bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 h-14 inline-flex rounded-full bg-base-100 text-primary shadow-lg shadow-blue-900/15; }
 .mobile-dock a { @apply grid place-items-center w-10; }
 [data-theme=estate-night] .estate-site :is(.header,.panel,.property-card,.sheet,.s118-search-form,.s118-image-caption,.s118-empty,.s118-seo-aside>div,.s118-faq-list details,.slide-button,form input:not([type=checkbox],[type=radio]),form select,form textarea) { @apply bg-base-100 text-base-content border-base-300; }
 [data-theme=estate-night] .estate-site :is(.fine,.eyebrow,.card-facts,.brand small,.breadcrumbs,.s118-trust-stats,.story-grid article p,.request-box p,.s118-hero p,.s118-faq p,.s118-seo-content p,form label) { @apply text-slate-300; }
 [data-theme=estate-night] .s118-hero { @apply from-slate-900 via-base-100 to-indigo-950; }
-[data-theme=estate-night] .s118-final-cta { @apply bg-indigo-900; }
 [data-theme=estate-night] .estate-site :is(.badge,.skip,.leaflet-popup) { @apply text-slate-800; }
 [data-theme=estate-night] .estate-site .notice.form-errors { @apply text-error; }
 @media print { .estate-site .mobile-dock { display:none; } }
 .estate-site .valuation { @apply border border-solid border-primary/20; }
 .estate-site .valuation a[href^="http"] { @apply break-words hover:text-primary; }
 .estate-site .valuation small { @apply leading-6; }
-.estate-site [data-panorama][aria-pressed=true] { @apply bg-primary text-white; }
 
 /* One hairline for secondary actions, a distinct ring only for keyboard users. */
 :is(.estate-panel,.estate-site) :is(.button,.outline,.s118-btn,.step-button) {
@@ -445,3 +435,62 @@ html { @apply scroll-pt-24; }
     .estate-panel .review-grid { @apply grid-cols-1; }
     .estate-panel .panel-topbar .panel-search .p-icon { @apply hidden; }
 }
+
+/* Keep foreground/background pairs together in both themes, including hover. */
+[data-theme=estate] { --estate-action:#484bc6; --estate-action-ink:#fff; }
+[data-theme=estate-night] { --estate-action:#b1baff; --estate-action-ink:#10172c; }
+:is(.estate-panel,.estate-site) :is([class~="text-primary"],.text-link,.s118-text-link,.s118-eyebrow) { color:var(--estate-action); }
+:is(.estate-panel,.estate-site) :is(.button,.s118-btn-primary,.step-button:not(.secondary),.s118-category-pills a.active,[data-panorama][aria-pressed=true]) {
+    background-color:var(--estate-action);
+    border-color:var(--estate-action);
+    color:var(--estate-action-ink);
+}
+:is(.estate-panel,.estate-site) :is(.button,.s118-btn-primary,.step-button:not(.secondary)):hover {
+    @apply shadow-md;
+    color:var(--estate-action-ink);
+}
+:is(.estate-panel,.estate-site) :is(.outline,.s118-btn-outline):not([aria-pressed=true]):hover,
+.estate-site :is(.pagination a,.card-bottom a,.slide-button):hover,
+.estate-panel :is(.listing-stepper button,.step-button.secondary,.quick-link):hover {
+    @apply bg-primary/10 text-primary border-primary/40;
+}
+.estate-site .s118-category-pills a:not(.active),.estate-panel .step-button.secondary {
+    @apply bg-base-200 border-base-300 text-base-content;
+}
+.estate-site .s118-category-pills a:not(.active):hover { @apply bg-primary/10 text-primary; }
+.estate-site .s118-final-cta { @apply bg-indigo-800 text-white; }
+.estate-site .s118-final-cta .s118-eyebrow { @apply text-indigo-100; }
+.estate-site .s118-final-actions .s118-btn-light,
+.estate-site .s118-final-actions .s118-btn-outline-light:hover { @apply bg-white border-white text-indigo-900; }
+.estate-site .s118-final-actions .s118-btn-light:hover { @apply bg-indigo-100 border-indigo-100 text-indigo-950; }
+.estate-site .s118-final-actions .s118-btn-outline-light { @apply bg-transparent border-white/70 text-white; }
+.estate-site footer a:hover { @apply text-white underline; }
+[data-theme=estate-night] .estate-site footer { @apply bg-slate-950; }
+[data-theme=estate-night] .estate-site .slide-button:not(:hover) { @apply bg-base-100 text-primary; }
+[data-theme=estate-night] .estate-site .s118-final-cta { @apply bg-indigo-950; }
+.estate-panel .apexcharts-tooltip.apexcharts-theme-light { @apply bg-white text-slate-800; }
+
+/* Solar Hijri form control and shared date/time dialog */
+jalali-picker { @apply block min-w-0; }
+jalali-picker input[hidden],.jalali [hidden] { @apply !hidden; }
+.estate-panel .date-trigger { @apply flex items-center justify-between w-full min-h-11 text-right text-[13px] gap-2 bg-white border border-base-300 rounded-btn text-slate-800 px-3 py-2 mt-1.5 hover:border-primary; }
+.date-trigger .p-icon { @apply text-primary; }
+.estate-panel .jalali { @apply bg-white m-auto rounded-box shadow-xl text-sm text-slate-800 text-center p-4 w-96 overflow-auto; max-width:calc(100vw - 1rem); max-height:90dvh; }
+.jalali::backdrop { @apply bg-slate-950/40; }
+.jalali :is(header,footer,.date-time) { @apply flex items-center justify-between gap-2; }
+.jalali header { @apply mb-2; }
+.jalali .date-nav { @apply grid grid-cols-[2.25rem_1fr_1fr_2.25rem] gap-1; }
+.jalali select { @apply min-w-0 border border-base-300 rounded-btn text-sm text-center py-1 bg-white text-slate-800 min-h-10; }
+.jalali button { @apply text-primary font-medium rounded-btn min-h-10 hover:bg-primary/10 disabled:opacity-35 disabled:cursor-not-allowed; }
+.jalali header button { @apply w-10; }
+.jalali .days { @apply grid grid-cols-7 gap-1 my-3; }
+.jalali .days abbr { @apply text-slate-500 text-xs no-underline leading-7; }
+.jalali .days [aria-current=date] { @apply border border-primary; }
+.jalali .days [aria-pressed=true],.jalali button[data-apply] { @apply bg-primary text-white; }
+.jalali .date-selection { @apply mb-2 text-xs text-slate-600; }
+.jalali .date-time { @apply bg-base-200 p-2 rounded-btn text-xs mb-3; }
+.jalali .date-time select { @apply w-16; }
+.jalali footer { @apply pt-3 border-t border-base-300; }
+.jalali footer button { @apply px-3 text-xs; }
+.jalali button[data-apply] { @apply mr-auto px-5; }
+.estate-panel :is(.date-trigger,.jalali button,.jalali select):focus-visible { outline:2px solid var(--estate-action); outline-offset:1px; }

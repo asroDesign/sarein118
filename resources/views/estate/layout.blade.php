@@ -12,7 +12,7 @@
 <link rel="manifest" href="/estate.webmanifest">
 <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) !!}</script>
 <link rel="preload" href="/fonts/IRANSansWeb.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estate/ui.css?v=8">
+<link rel="stylesheet" href="/estate/ui.css?v=9">
 <script src="{{ asset('estate/estate.js') }}?v=3" defer></script>
 <script src="/estate/discovery.js?v=6" defer></script>
 @php $appearance=\App\Support\EstateSeo::settings(); @endphp

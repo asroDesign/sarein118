@@ -24,7 +24,8 @@ class EstateOperationsTest extends TestCase
         $this->assertEquals(1,DB::table('estate_visits')->where('slot_id',$slot)->count());
         $visit = DB::table('estate_visits')->where('slot_id',$slot)->first();
         $this->assertDatabaseHas('property_requests',['id'=>$visit->lead_id,'mobile'=>'09121234567','listing_id'=>$ad->id]);
-        $this->actingAs($admin)->get('/dashboard/visits')->assertOk()->assertSee('تست رزرو');
+        $this->actingAs($admin)->get('/dashboard/visits')->assertOk()->assertSee('تست رزرو')
+            ->assertSee('<jalali-picker><input type="date" name="day"',false);
         $this->patch('/dashboard/visits/'.$visit->id,['state'=>'confirmed'])->assertSessionHasNoErrors();
         Http::fake();
         config(['estate.sms_key'=>'testing']);
@@ -50,9 +51,12 @@ class EstateOperationsTest extends TestCase
         $admin = User::where('is_admin',1)->firstOrFail();
         $this->actingAs($admin)->patch($url,['stage'=>'negotiating','note'=>'یادداشت خصوصی مشتری',
             'follow_at'=>now()->subHour()->format('Y-m-d\TH:i')])->assertSessionHasNoErrors();
-        $this->get($url)->assertOk()->assertSee('یادداشت خصوصی مشتری');
+        $this->get($url)->assertOk()->assertSee('یادداشت خصوصی مشتری')
+            ->assertSee('<jalali-picker><input type="datetime-local" name="follow_at"',false);
         $this->get('/dashboard/property-requests?board=1')->assertOk()->assertSee('مذاکره');
-        $this->get('/dashboard/insights')->assertOk();
+        $this->get('/dashboard/insights')->assertOk()->assertSee('/estate/jalali.js')
+            ->assertSee('<jalali-picker><input type="date" name="from"',false)
+            ->assertSee('<jalali-picker><input type="date" name="to"',false);
         $this->get('/advertising/'.$ad->id)->assertDontSee('یادداشت خصوصی مشتری');
         config(['estate.sms_key'=>null]);
         $this->artisan('estate:reminders')->assertExitCode(0);

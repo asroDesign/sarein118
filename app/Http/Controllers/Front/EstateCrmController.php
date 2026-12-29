@@ -106,7 +106,8 @@ class EstateCrmController extends EstatePanelController
             fputcsv($file,['کد','نام','موبایل','شهر','ملک','نوع','حداقل بودجه','حداکثر بودجه','سقف ودیعه','سقف اجاره ماهانه','محله','توضیحات','مرحله','پیگیری','مشاور','کمیسیون']);
             $query->orderBy('r.id')->chunk(250,function ($rows) use ($file) {
                 foreach ($rows as $r) {
-                    $cells = [$r->id,$r->name,$r->mobile,$r->city,$r->category,$r->type,$r->min_budget,$r->max_budget,$r->max_deposit,$r->max_rent,$r->district,$r->requirements,self::STAGES[$r->stage],$r->follow_at,$r->advisor_id,$r->commission];
+                    $follow = $r->follow_at ? \Morilog\Jalali\Jalalian::fromCarbon(Carbon::parse($r->follow_at))->format('Y/m/d H:i') : '';
+                    $cells = [$r->id,$r->name,$r->mobile,$r->city,$r->category,$r->type,$r->min_budget,$r->max_budget,$r->max_deposit,$r->max_rent,$r->district,$r->requirements,self::STAGES[$r->stage],$follow,$r->advisor_id,$r->commission];
                     fputcsv($file,array_map(function ($cell) {
                         return preg_match('/^\s*[=+@-]/u',(string)$cell) ? "'".$cell : $cell;
                     },$cells),',','"','');

@@ -8,7 +8,7 @@
 <section class="panel"><h2>تعریف ساعت کاری</h2>
     <form class="crm-fields" action="/dashboard/visits" method="post">@csrf
         <label>مشاور<select name="advisor_id" required>@foreach($advisors as $a)<option value="{{ $a->id }}">{{ $advisor($a->id) }}</option>@endforeach</select></label>
-        <label>تاریخ<input type="date" name="day" min="{{ today()->toDateString() }}" required></label>
+        <label>تاریخ<jalali-picker><input type="date" name="day" min="{{ today()->toDateString() }}" value="{{ old('day') }}" required></jalali-picker></label>
         <label>از ساعت<input type="number" name="start" min="0" max="23" value="9" required></label>
         <label>تا ساعت<input type="number" name="end" min="1" max="24" value="17" required></label>
         <button class="button">ثبت ساعت‌ها</button>
@@ -18,7 +18,7 @@
         @empty<p>ابتدا ساعت کاری ثبت کنید.</p>@endforelse
     </div></details>
 </section>
-<form class="panel crm-fields" method="get"><label>تاریخ بازدید<input type="date" name="day" value="{{ request('day') }}"></label>
+<form class="panel crm-fields" method="get"><label>تاریخ بازدید<jalali-picker><input type="date" name="day" value="{{ request('day') }}"></jalali-picker></label>
     <label>وضعیت<select name="state"><option value="">همه</option>@foreach($states as $key=>$label)<option value="{{ $key }}" {{ request('state')===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></label><button class="button">فیلتر بازدیدها</button>
 </form>
 @forelse($visits as $v)

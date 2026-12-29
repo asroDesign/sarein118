@@ -1,7 +1,7 @@
 @extends('estate.panel.layout')
 @section('panel-content')
 <div class="page-title"><div><h1>{{ $title }}</h1><p>بازدید صفحه ملک و کلیک روی تلفن از زمان فعال‌سازی ثبت می‌شوند؛ این اعداد کاربر یکتا یا تماس موفق نیستند.</p></div></div>
-<form method="get" class="panel crm-fields"><label>از تاریخ<input type="date" name="from" value="{{ $from->toDateString() }}"></label><label>تا تاریخ<input type="date" name="to" value="{{ $to->toDateString() }}"></label><button class="button">اعمال بازه</button>
+<form method="get" class="panel crm-fields"><label>از تاریخ<jalali-picker><input type="date" name="from" value="{{ $from->toDateString() }}"></jalali-picker></label><label>تا تاریخ<jalali-picker><input type="date" name="to" value="{{ $to->toDateString() }}"></jalali-picker></label><button class="button">اعمال بازه</button>
 <a class="outline" href="?from={{ today()->toDateString() }}">امروز</a><a class="outline" href="?from={{ today()->subDays(6)->toDateString() }}">هفته اخیر</a></form>
 <div class="metric-grid">
     @foreach(['بازدید ملک'=>array_sum(array_column($days,'view')),'کلیک تلفن'=>array_sum(array_column($days,'phone')),'درخواست بازدید'=>$visits,'پرونده‌های ثبت‌شده'=>$counts->sum(),'معاملات موفق'=>$team->sum('wins'),'کمیسیون ثبت‌شده (تومان)'=>$team->sum('fees')] as $label=>$value)<div class="panel">{{ $label }}<b class="text-xl text-primary">{{ number_format($value) }}</b></div>@endforeach
@@ -23,5 +23,5 @@
     @forelse($reports as $report)<form method="post" action="/dashboard/reports/{{ $report->id }}" class="flex flex-wrap items-center gap-4">@csrf @method('PATCH')<a class="text-primary" href="/dashboard/ads/edit/{{ $report->listing_id }}">ملک {{ $report->listing_id }}</a><p class="break-words min-w-0">{{ $report->reason }}</p><button class="outline">بررسی شد</button></form>@empty<p>گزارش بازی نیست.</p>@endforelse
     @include('estate.pagination',['paginator'=>$reports])
 </section>
-<script defer src="/estate/charts.js?v=3"></script>
+<script defer src="/estate/charts.js?v=4"></script>
 @endsection

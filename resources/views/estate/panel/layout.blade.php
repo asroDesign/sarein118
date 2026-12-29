@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $title }} | {{ $brand }}</title>
-    <link rel="stylesheet" href="/estate/ui.css?v=8">
-    <script src="/estate/panel.js?v=6" defer></script>
+    <link rel="stylesheet" href="/estate/ui.css?v=9">
+    <script src="/estate/panel.js?v=7" defer></script>
+    <script src="/estate/jalali.js?v=1" defer></script>
 @php $appearance=\App\Support\EstateSeo::settings(); @endphp
 @include('estate.appearance')
 </head>

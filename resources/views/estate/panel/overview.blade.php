@@ -75,5 +75,5 @@
         @endif
     </section>
 </div>
-<script src="/estate/charts.js" defer></script>
+<script src="/estate/charts.js?v=4" defer></script>
 @endsection

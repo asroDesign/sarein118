@@ -11,6 +11,7 @@
     "tailwindcss": "^3.4.19"
   },
   "dependencies": {
+    "jalaali-js": "^1.2.8",
     "leaflet": "^1.9.4",
     "pannellum": "^2.5.7",
     "qrcode-generator": "^1.4.4"

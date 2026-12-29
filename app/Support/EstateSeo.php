@@ -3,6 +3,22 @@ namespace App\Support;
 use App\Models\Setting;
 use Illuminate\Support\Str;
 class EstateSeo {
+    // Use a darker shade of the configured brand for text and white-on-brand
+    // controls. Leave daisyUI opacity modifiers (e.g. bg-primary/10) intact.
+    public static function actionColor($hex)
+    {
+        $rgb = array_map('hexdec',str_split(substr($hex,1),2));
+        do {
+            $linear = array_map(function ($value) {
+                $v = $value / 255;
+                return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+            },$rgb);
+            $luminance = 0.2126*$linear[0] + 0.7152*$linear[1] + 0.0722*$linear[2];
+            if ($luminance <= 0.13) return sprintf('#%02x%02x%02x', ...$rgb);
+            $rgb = array_map(function ($value) { return (int)($value * 0.92); },$rgb);
+        } while (true);
+    }
+
     public static function settings() { return Setting::pluck('value','key')->all(); }
     public static function image($ad) {
         if (!$ad->image_url) return asset('estate/house.svg');

@@ -28,3 +28,5 @@ for(const name of ['pannellum.js','pannellum.css','COPYING']) {
   const path='node_modules/pannellum/'+(name==='COPYING'?'':'build/')+name;
   writeFileSync(output+(name==='COPYING'?'pannellum.LICENSE.txt':name),require('node:fs').readFileSync(path,'utf8').replace(/\r/g,'').replace(/[ \t]+$/gm,''));
 }
+require('esbuild').buildSync({entryPoints:['jalali.js'],outfile:output+'jalali.js',bundle:true,minify:true,
+  banner:{js:'/*! jalaali-js | '+require('node:fs').readFileSync('node_modules/jalaali-js/LICENSE','utf8').trim()+' */'}});

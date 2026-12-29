@@ -20,7 +20,7 @@
         <section class="panel"><h2>{{ $package->title }}</h2><p>{{ $package->quota }} آگهی هزینه‌دار · {{ $package->days }} روز از زمان پرداخت · {{ number_format($package->amount) }} ریال</p>
         <form method="post" action="{{ route('user.package.buy') }}">@csrf<input type="hidden" name="package_id" value="{{ $package->id }}"><button class="button">خرید از طریق سامان</button></form></section>
     @empty <p>در حال حاضر بسته‌ای برای خرید فعال نیست.</p> @endforelse
-    <section class="panel"><h2>بسته‌های خریداری‌شده</h2>@forelse($purchases as $item)<p>{{ $item->description }} · {{ $item->remaining }} آگهی باقی‌مانده · معتبر تا {{ $item->expires_at }}</p>@empty<p>هنوز بسته‌ای خریداری نکرده‌اید.</p>@endforelse
+    <section class="panel"><h2>بسته‌های خریداری‌شده</h2>@forelse($purchases as $item)<p>{{ $item->description }} · {{ $item->remaining }} آگهی باقی‌مانده · معتبر تا {{ $item->expires_at ? \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($item->expires_at))->format('j F Y، H:i') : '—' }}</p>@empty<p>هنوز بسته‌ای خریداری نکرده‌اید.</p>@endforelse
     @include('estate.pagination',['paginator'=>$purchases])</section>
 @endif
 @endsection

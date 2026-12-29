@@ -3,9 +3,9 @@ import ApexCharts from 'apexcharts';
 const panel = document.querySelector('[data-activity]');
 
 const number = n => Math.round(n).toLocaleString('fa-IR');
-const date = new Intl.DateTimeFormat('fa-IR',{month:'numeric',day:'numeric'});
+const date = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'numeric',day:'numeric'});
 const shared = {
-  fontFamily:'Estate, sans-serif',foreColor:'#74849b', toolbar:{show:false},
+  fontFamily:'Estate, sans-serif',foreColor:'#52637d', toolbar:{show:false},
   animations:{enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches}
 };
 const colors = ['#5d87ff','#49beff','#ffae1f'];
@@ -59,7 +59,7 @@ const categories = document.querySelector('[data-categories]');
 if (categories) {
   const values = JSON.parse(categories.dataset.categories);
   new ApexCharts(categories, {
-    chart:{...shared,type:'donut',height:310},series:Object.values(values).map(Number),
+    chart:{...shared,type:'donut',height:310},dataLabels:{enabled:false},series:Object.values(values).map(Number),
     labels:Object.keys(values).map(label=>label.replace(/[<>]/g,'')),legend:{position:'bottom'}
   }).render();
 }

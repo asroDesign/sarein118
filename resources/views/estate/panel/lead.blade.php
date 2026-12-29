@@ -18,7 +18,7 @@
         <div class="grid sm:grid-cols-2 gap-3">
             <label>مرحله<select name="stage">@foreach($stages as $key=>$label)<option value="{{ $key }}" {{ old('stage',$lead->stage)===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></label>
             <label>مشاور<select name="advisor_id"><option value="">بدون مشاور</option>@foreach($advisors as $a)<option value="{{ $a->id }}" {{ old('advisor_id',$lead->advisor_id)==$a->id?'selected':'' }}>{{ $a->first_name }} {{ $a->last_name }}</option>@endforeach</select></label>
-            <label>پیگیری بعدی (تهران)<input type="datetime-local" name="follow_at" value="{{ old('follow_at',$lead->follow_at?\Carbon\Carbon::parse($lead->follow_at)->format('Y-m-d\TH:i'):'') }}"></label>
+            <label>پیگیری بعدی (تهران)<jalali-picker><input type="datetime-local" name="follow_at" value="{{ old('follow_at',$lead->follow_at?\Carbon\Carbon::parse($lead->follow_at)->format('Y-m-d\TH:i'):'') }}"></jalali-picker></label>
             <label>کمیسیون معامله موفق (تومان)<input type="number" min="0" name="commission" value="{{ old('commission',$lead->commission) }}"></label>
         </div>
         <label>یادداشت خصوصی<textarea name="note" maxlength="2000">{{ old('note') }}</textarea></label><button class="button">ذخیره پیگیری</button>

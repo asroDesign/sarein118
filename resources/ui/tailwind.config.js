@@ -10,8 +10,8 @@ module.exports = {
   daisyui: {
     prefix:'ui-', logs:false, base:false,
     themes:[{ estate:{
-      primary:'#696cff','primary-content':'#ffffff',secondary:'#8592a3','secondary-content':'#ffffff',
-      accent:'#5d87ff','accent-content':'#ffffff',neutral:'#2a3547','neutral-content':'#ffffff',
+      primary:'#484bc6','primary-content':'#ffffff',secondary:'#8592a3','secondary-content':'#ffffff',
+      accent:'#345ec2','accent-content':'#ffffff',neutral:'#2a3547','neutral-content':'#ffffff',
       'base-100':'#ffffff','base-200':'#f5f6fa','base-300':'#dce1e8','base-content':'#384551',
       info:'#03a9df','info-content':'#082e56',success:'#13b89e','success-content':'#073a35',
       warning:'#ffab00','warning-content':'#4c3100',error:'#ea5455','error-content':'#ffffff',
