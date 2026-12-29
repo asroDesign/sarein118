@@ -316,3 +316,4 @@ html { @apply scroll-pt-24; }
 .estate-site .valuation { @apply border-t-4 border-solid border-primary; }
 .estate-site .valuation a[href^="http"] { @apply break-words hover:text-primary; }
 .estate-site .valuation small { @apply leading-6; }
+.estate-site [data-panorama][aria-pressed=true] { @apply bg-primary text-white; }

@@ -106,10 +106,11 @@ class EstatePanelController extends Controller
     public function update(Request $request,$id)
     {
         $admin=$this->admin($request);$ad=$this->ads($admin)->findOrFail($id);
-        foreach(['amount','area','rooms','floor'] as $field) if($request->filled($field)) $request->merge([$field=>convertNumbers((string)$request->input($field),false)]);
-        $data=$request->validate(['title'=>'required|string|max:150','description'=>'required|string|max:5000','address'=>'required|string|max:255','amount'=>'nullable|integer|min:0|max:999999999999999','area'=>'nullable|numeric|min:1|max:10000000','rooms'=>'nullable|integer|min:0|max:100','floor'=>'nullable|integer|min:-10|max:200','agreement_amount'=>'nullable|boolean','show_info'=>'nullable|boolean']);
+        abort_unless(\App\Models\Type::market()->whereKey($ad->type_id)->exists(),422,'نوع معامله فعال یا مجاز نیست.');
+        foreach(['amount','monthly_rent','deposit_amount','area','rooms','floor'] as $field) if($request->filled($field)) $request->merge([$field=>convertNumbers((string)$request->input($field),false)]);
+        $data=$request->validate(\App\Support\HousingPrice::rules($ad->type_id,$request->boolean('agreement_amount'))+['title'=>'required|string|max:150','description'=>'required|string|max:5000','address'=>'required|string|max:255','amount'=>'nullable|integer|min:0|max:999999999999999','area'=>'nullable|numeric|min:1|max:10000000','rooms'=>'nullable|integer|min:0|max:100','floor'=>'nullable|integer|min:-10|max:200','agreement_amount'=>'nullable|boolean','show_info'=>'nullable|boolean']);
         $data['agreement_amount']=$request->boolean('agreement_amount');$data['show_info']=$request->boolean('show_info');
-        if($data['agreement_amount'])$data['amount']=null;
+        $data=\App\Support\HousingPrice::normalize($data,$ad->type->market_kind);
         if (!$admin) {
             $data['status'] = (int)$ad->status === 2 ? 2 : 0;
             $ad->is_certified = false;
@@ -131,7 +132,7 @@ class EstatePanelController extends Controller
         abort_unless($this->admin($request),403);
         $data=$request->validate(['status'=>['required',Rule::in([0,1,2])]]);
         $ad=Advertising::findOrFail($id);
-        if((int)$data['status']===1 && !\App\Models\Type::market()->whereKey($ad->type_id)->exists())return back()->withErrors(['status'=>'فقط آگهی خرید و فروش قابل انتشار است.']);
+        if((int)$data['status']===1 && !\App\Models\Type::market()->whereKey($ad->type_id)->exists())return back()->withErrors(['status'=>'نوع معامله مجاز یا فعال نیست.']);
         if((int)$data['status']===1 && ($ad->extraData->payment_required??false))return back()->withErrors(['status'=>'هزینه این آگهی هنوز تعیین تکلیف نشده است؛ پیش از انتشار باید تسویه بررسی شود.']);
         if((int)$data['status']===1 && \Carbon\Carbon::parse($ad->exp_date)->isPast())return back()->withErrors(['status'=>'مهلت نمایش این آگهی به پایان رسیده است.']);
         $ad->update(['status'=>(int)$data['status']]);
@@ -140,7 +141,9 @@ class EstatePanelController extends Controller
     public function saved(Request $request)
     {
         $ads=EstateController::published()->with(['category','province','type'])->whereHas('bookmarks',function($q){$q->where('user_id',auth()->id());})->latest()->paginate(9);
-        return $this->render($request,'saved',compact('ads')+['title'=>'نشان‌شده‌های من']);
+        $searches = DB::table('estate_searches')->where('user_id',auth()->id())->latest('id')->get();
+        $recommendations = \App\Support\EstateSearch::recommendations(auth()->id());
+        return $this->render($request,'saved',compact('ads','searches','recommendations')+['title'=>'نشان‌شده‌های من']);
     }
     public function mobile(Request $request)
     {

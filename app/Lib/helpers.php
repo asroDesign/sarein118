@@ -154,7 +154,7 @@ function isUploadableImage($file)
 
 function upload(\Illuminate\Http\UploadedFile $file, $key, $profileId, $dir)
 {
-    $path = $file->store($dir, 'uploads');
+    $path = $dir==='ads' ? \App\Support\ListingImage::store($file) : $file->store($dir, 'uploads');
     if (!$path) throw new \RuntimeException('Image upload failed.');
     return $path;
 }

@@ -18,6 +18,7 @@
     "group": null
   },
   {"href":"/dashboard/visits","label":"تقویم بازدیدها","icon":"calendar","group":null},
+  {"href":"/dashboard/estate-settings","label":"تنظیمات سایت و پیامک","icon":"settings","group":null},
   {"href":"/dashboard/insights","label":"تحلیل و گزارش‌ها","icon":"grid","group":null},
   {
     "href": "/dashboard/packages",

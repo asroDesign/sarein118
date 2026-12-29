@@ -19,9 +19,10 @@ class Advertising extends Model
     use HasFactory, SoftDeletes;
     protected $fillable=['user_id','province_id','city_id','show_info','title','description','meta','image_url','url',
         'is_vip','status','exp_date','lat','lng','is_request','address','type_id','category_id','instantaneous',
-        'for_customer','agreement_amount','amount','extraData','property_id','request_consultant'];
+        'for_customer','agreement_amount','amount','monthly_rent','deposit_amount','district','extraData','property_id','request_consultant'];
     protected $casts=[
         'extraData'  => 'object',
+        'tour_scenes' => 'array',
         'property_id' =>'array'
     ];
     public function scopePublished($query)
@@ -34,6 +35,13 @@ class Advertising extends Model
     {
         return $query->where('advertisings.status',1)->where('advertisings.exp_date','>=',now())
             ->whereIn('advertisings.type_id',Type::market(true)->select('id'))
+            ->where('is_request',0)->where('url','not like','estate-demo-%');
+    }
+
+    public function scopeRentalOffers($query,$kind)
+    {
+        $labels = $kind==='deposit' ? Type::DEPOSIT : Type::MONTHLY;
+        return $query->published()->whereIn('type_id',Type::rentals()->whereIn('title',$labels)->select('id'))
             ->where('is_request',0)->where('url','not like','estate-demo-%');
     }
 
@@ -134,7 +142,7 @@ class Advertising extends Model
         }
         $exp_date=$ads ? $ads->exp_date : Carbon::now()->addDays(Type::find($request['type_id'])->exp_date_ads);
         $url=get_url($request['title']);
-        $data=$request->all();
+        $data=\App\Support\HousingPrice::normalize($request->all(), Type::market()->findOrFail($request['type_id'])->market_kind);
         $data=array_merge($data,[
             'user_id'      => $user->id,
             'image_url'    => $image,
@@ -282,9 +290,13 @@ class Advertising extends Model
 
     protected static function boot()
     {
+        self::saving(function ($ad) {
+            if ($ad->isDirty('status')) $ad->status_changed_at=now();
+        });
         self::saved(function ($ad) {
             if ((int)$ad->status !== 1 || !$ad->exp_date || Carbon::parse($ad->exp_date)->isPast()) return;
             if (!$ad->wasRecentlyCreated && !$ad->wasChanged(['amount','agreement_amount','status','exp_date'])) return;
+            if (!Type::market(true)->whereKey($ad->type_id)->exists()) return;
             $prices = \Illuminate\Support\Facades\DB::table('listing_prices')->where('listing_id',$ad->id);
             $last = $prices->latest('id')->first();
             $amount = $ad->agreement_amount ? null : $ad->amount;

@@ -19,6 +19,17 @@
 <button class="button">ذخیره تنظیمات صفحه اول</button></form>
 <h2>رسانه و سئوی آگهی‌ها</h2>@foreach($ads as $ad)<details class="panel" id="listing-{{ $ad->id }}"><summary>{{ $ad->title }} — کد {{ $ad->id }}</summary><form class="admin-form" enctype="multipart/form-data" method="post" action="{{ route('estate.seo.listing',$ad->id) }}">@csrf @method('PUT')<label>ویدئوی معرفی (MP4 تا ۵۰ مگابایت)<input type="file" name="video" accept="video/mp4"></label>
 @if($ad->video_path)<label><input type="checkbox" name="remove_video" value="1">حذف ویدئوی فعلی</label>@endif
+<details class="space-y-3"><summary>ساخت تور ۳۶۰ درجه · تا پنج نما</summary>
+<p>برای هر فضا یک عکس کروی با نسبت ۲ به ۱ (PNG یا JPG، حداکثر ۱۲ مگابایت) انتخاب کنید. ترتیب نمایش از نمای اول است.</p>
+@for($i=0;$i<5;$i++)
+    <fieldset class="grid md:grid-cols-3 gap-3"><legend>نمای {{ $i+1 }}</legend>
+        <label>تصویر<input type="file" name="panorama[{{ $i }}]" accept="image/jpeg,image/png"></label>
+        <label>نام فضا<input name="scene_title[{{ $i }}]" maxlength="60" placeholder="مثلاً اتاق نشیمن" value="{{ $ad->tour_scenes[$i]['title']??'' }}"></label>
+        <label>زاویه شروع (درجه)<input name="yaw[{{ $i }}]" type="number" min="-180" max="180" value="{{ $ad->tour_scenes[$i]['yaw']??0 }}"></label>
+        @if(isset($ad->tour_scenes[$i]))<label><input type="checkbox" name="remove_panorama[{{ $i }}]" value="1">حذف این نما</label>@endif
+    </fieldset>
+@endfor
+</details>
 <label>لینک امن تور مجازی ۳۶۰ درجه<input type="url" dir="ltr" name="tour_url" value="{{ $ad->tour_url }}" maxlength="500" placeholder="https://"></label>
 <label>عنوان سئو<input name="seo_title" maxlength="180" value="{{ $ad->seo_title }}" placeholder="{{ $ad->title }}"></label><label>توضیحات متا<textarea name="seo_description" maxlength="500">{{ $ad->seo_description }}</textarea></label><label>آدرس تصویر اشتراک‌گذاری<input type="url" name="seo_image" value="{{ $ad->seo_image }}" dir="ltr"></label><label class="check"><input type="checkbox" name="seo_noindex" value="1" {{ $ad->seo_noindex ? 'checked' : '' }}> این آگهی در نتایج موتورهای جستجو نمایش داده نشود (noindex)</label><div><button class="button">ذخیره سئوی آگهی</button> <a href="{{ route('advertisingShow',$ad->id) }}">مشاهده آگهی <svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-arrow"/></svg></a></div></form></details>@endforeach @include('estate.pagination',['paginator'=>$ads])</div>
 @endsection

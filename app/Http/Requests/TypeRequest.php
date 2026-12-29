@@ -31,8 +31,8 @@ class TypeRequest extends FormRequest
             'title'        => ['bail','required','string','max:100',Rule::unique('types','title')->ignore((int)$this->route('id')),
                 function ($field,$title,$fail) {
                     $title = Str::lower($title);
-                    if (!Str::startsWith($title,array_merge(Type::SALE_LABELS,Type::BUY_LABELS)) || Str::contains($title,Type::EXCLUDED)) {
-                        $fail('نوع آگهی باید مربوط به خرید یا فروش ملک باشد.');
+                    if (!Type::kind($title)) {
+                        $fail('نوع مجاز: خرید، فروش، رهن کامل، رهن و اجاره یا اجاره ماهانه.');
                     }
                 }],
             'is_planed'    => ['required','numeric'],

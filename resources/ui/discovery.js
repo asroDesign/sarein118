@@ -98,11 +98,15 @@ if (badge) {
     badge.innerHTML=code.createSvgTag(3,12);
 }
 const calculators={
+    rent:(deposit,rent,next,rate)=>rent+(deposit-next)*rate/100,
+    deposit:(deposit,rent,next,rate)=>deposit+(rent-next)*100/rate,
     loan:(amount,rate,n)=>Number.isInteger(n) && n>0 ? (rate?amount*rate/1200/(1-(1+rate/1200)**-n):amount/n) : NaN,
     fee:(value,rate,tax)=>value*rate/100*(1+tax/100),
     meter:(amount,size)=>amount/size,
+    yield:(amount,rent,cost)=>(12*rent-cost)*100/amount,
     build:(area,price,fixed)=>area*price+fixed,
     power:(cash,loan,cost)=>cash+loan-cost,
+    buy:(price,deposit,rent,rate,cost)=>12*rent+(deposit-price)*rate/100-cost
 };
 document.querySelectorAll('[data-calc]').forEach(form=>{
     const output=form.querySelector('output');
@@ -111,8 +115,8 @@ document.querySelectorAll('[data-calc]').forEach(form=>{
     form.onsubmit=e=>{
         e.preventDefault();
         const result=calculators[key](...Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber));
-        output.value=Number.isFinite(result) && result>=0
-            ? result.toLocaleString('fa-IR',{maximumFractionDigits:0})+' تومان'
+        output.value=Number.isFinite(result) && (result>=0 || ['yield','buy'].includes(key))
+            ? result.toLocaleString('fa-IR',{maximumFractionDigits:key==='yield'?2:0})+(key==='yield'?'٪':' تومان')
             : 'مقادیر ورودی را بررسی کنید';
     };
 });
@@ -197,3 +201,34 @@ if (nightButton) {
         store('estate-night',next);
     };
 }
+
+// Never compare a monthly payment or a deposit against a purchase price.
+for (const selector of ['select[name=rental_type]','.s118-search-form select[name=type]']) {
+    const select=document.querySelector(selector);
+    if (!select) continue;
+    const update=()=>{
+        const kind=select.selectedOptions[0]?.dataset.kind;
+        const all=select.name==='type' && !select.value;
+        const rental=['deposit','monthly'].includes(kind);
+        for(const name of ['min','max','min_budget','max_budget','deposit_max','rent_max','max_deposit','max_rent']) {
+            const input=select.form.elements[name];
+            if(!input) continue;
+            const visible=all || (name.includes('rent') ? kind==='monthly' : name.includes('deposit') ? rental : !rental);
+            input.disabled=!visible;
+            input.closest('label').hidden=!visible;
+        }
+    };
+    select.addEventListener('change',update);
+    update();
+}
+const panoramas=document.querySelectorAll('[data-panorama]');
+let tourViewer;
+for (const button of panoramas) button.addEventListener('click',()=>{
+    if (!window.pannellum) return;
+    tourViewer?.destroy();
+    for (const scene of panoramas) scene.setAttribute('aria-pressed',String(scene===button));
+    document.querySelector('#panorama').hidden=false;
+    tourViewer=window.pannellum.viewer('panorama',{
+        type:'equirectangular',panorama:button.dataset.panorama,yaw:Number(button.dataset.yaw),autoLoad:true,escapeHTML:true
+    });
+});

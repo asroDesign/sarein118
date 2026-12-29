@@ -34,6 +34,11 @@ class EstateSeoController extends Controller {
             'tour_url'=>['nullable','url','regex:/^https:\/\//i','max:500'],
             'video'=>'nullable|file|mimetypes:video/mp4|max:51200',
             'remove_video'=>'nullable|boolean',
+            'panorama'=>'nullable|array|max:5',
+            'panorama.*'=>'nullable|image|mimes:jpg,jpeg,png|max:12288|dimensions:ratio=2/1,max_width=8192',
+            'remove_panorama'=>'nullable|array|max:5','remove_panorama.*'=>'boolean',
+            'scene_title'=>'nullable|array|max:5','scene_title.*'=>'nullable|string|max:60',
+            'yaw'=>'nullable|array|max:5','yaw.*'=>'nullable|integer|between:-180,180',
         ]);
         $values['seo_noindex'] = $request->boolean('seo_noindex');
         if (array_key_exists('tour_url',$media)) $values['tour_url'] = $media['tour_url'];
@@ -45,18 +50,38 @@ class EstateSeoController extends Controller {
         } elseif ($request->boolean('remove_video')) {
             $values['video_path'] = null;
         }
+        $uploads=[];
         try {
-            $old = DB::transaction(function () use ($id,$values) {
+            for ($i=0;$i<5;$i++) {
+                if (!$request->hasFile("panorama.$i")) continue;
+                $uploads[$i]=$request->file("panorama.$i")->store('panoramas','public');
+                if (!$uploads[$i]) throw new \RuntimeException('Panorama upload failed');
+            }
+            $obsolete = DB::transaction(function () use ($id,$values,$media,$uploads) {
                 $ad = Advertising::lockForUpdate()->findOrFail($id);
-                $old = $ad->video_path;
-                $ad->forceFill($values)->save();
-                return $old;
+                $delete=[];
+                if ($ad->video_path && array_key_exists('video_path',$values)) $delete[]=$ad->video_path;
+                $scenes=$ad->tour_scenes ?? [];
+                for ($i=0;$i<5;$i++) {
+                    $old=$scenes[$i]['file'] ?? null;
+                    if (isset($uploads[$i]) || !empty($media['remove_panorama'][$i])) {
+                        if ($old) $delete[]=$old;
+                        unset($scenes[$i]);
+                    }
+                    if (isset($uploads[$i])) $scenes[$i]=['file'=>$uploads[$i]];
+                    if (!isset($scenes[$i])) continue;
+                    $scenes[$i]['title']=$media['scene_title'][$i] ?? $scenes[$i]['title'] ?? 'نمای '.($i+1);
+                    $scenes[$i]['yaw']=(int)($media['yaw'][$i] ?? $scenes[$i]['yaw'] ?? 0);
+                }
+                ksort($scenes);
+                $ad->forceFill($values+['tour_scenes'=>$scenes ?: null])->save();
+                return $delete;
             });
         } catch (\Throwable $e) {
-            if ($path) Storage::disk('public')->delete($path);
+            Storage::disk('public')->delete(array_filter(array_merge([$path],$uploads)));
             throw $e;
         }
-        if ($old && array_key_exists('video_path',$values)) Storage::disk('public')->delete($old);
+        if ($obsolete) Storage::disk('public')->delete($obsolete);
         return back()->with('success','سئوی آگهی ذخیره شد.');
     }
 }

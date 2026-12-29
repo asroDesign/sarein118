@@ -164,13 +164,20 @@
                                     </label>
                                 </div>
                                 <input type="number"
-                                       v-if="!form.agreement_amount"
+                                       v-if="!form.agreement_amount && !rental"
                                        class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 mt-1 block w-full sm:text-sm border-gray-300 rounded-md border"
                                        placeholder="قیمت به تومان "
                                        ref="amount"
                                        id="amount"
                                        v-model="form.amount"
                                 />
+                                <template v-if="rental && !form.agreement_amount">
+                                    <label>ودیعه (تومان)<input type="number" min="0" v-model="form.deposit_amount"></label>
+                                    <label v-if="kind==='monthly'">اجاره ماهانه (تومان)<input type="number" min="1" v-model="form.monthly_rent"></label>
+                                    <jet-input-error v-if="$page.props.errorBags.adsStoreForm" :message="$page.props.errorBags.adsStoreForm.deposit_amount || $page.props.errorBags.adsStoreForm.monthly_rent"/>
+                                </template>
+                                <label>محله<input v-model="form.district" maxlength="100"></label>
+                                <jet-input-error v-if="$page.props.errorBags.adsStoreForm" :message="$page.props.errorBags.adsStoreForm.district"/>
                             </div>
 
                         </div>
@@ -439,7 +446,7 @@
             <div class="review-heading"><div><p>مرحلهٔ نهایی</p><h2>بازبینی آگهی</h2><span>پیش از ذخیره، اطلاعات واردشده را مرور کنید.</span></div><img v-if="imageFiles.imageFilePreview" :src="imageFiles.imageFilePreview" alt="تصویر اصلی آگهی"></div>
             <dl class="review-grid">
                 <div><dt>عنوان</dt><dd>{{ form.title || '—' }}</dd></div><div><dt>دسته‌بندی</dt><dd>{{ selectedCategory || '—' }}</dd></div><div><dt>نوع آگهی</dt><dd>{{ selectedType || '—' }}</dd></div>
-                <div><dt>استان و شهر</dt><dd>{{ selectedProvince || '—' }} / {{ selectedCity || '—' }}</dd></div><div><dt>آدرس</dt><dd>{{ form.address || '—' }}</dd></div><div><dt>قیمت</dt><dd>{{ form.agreement_amount ? 'توافقی' : (form.amount || '—') }}</dd></div>
+                <div><dt>استان و شهر</dt><dd>{{ selectedProvince || '—' }} / {{ selectedCity || '—' }}</dd></div><div><dt>آدرس</dt><dd>{{ form.address || '—' }}</dd></div><div><dt>قیمت</dt><dd>{{ form.agreement_amount ? 'توافقی' : rental ? `ودیعه: ${form.deposit_amount} · ماهانه: ${kind==='deposit' ? 0 : form.monthly_rent}` : (form.amount || '—') }}</dd></div>
                 <div><dt>متراژ / اتاق / طبقه</dt><dd>{{ form.area || '—' }} متر / {{ form.rooms || '—' }} / {{ form.floor || '—' }}</dd></div><div><dt>ویژگی‌های انتخاب‌شده</dt><dd>{{ selectedPropertyNames || '—' }}</dd></div><div><dt>تعداد تصاویر گالری</dt><dd>{{ imageFiles.galleryFilePreview.length }}</dd></div>
                 <div class="review-description"><dt>توضیحات</dt><dd v-html="safeDescription"></dd></div>
             </dl>
@@ -513,6 +520,8 @@ export default {
     },
     computed:{
         selectedCategory(){return this.categories.find(item=>String(item.id)===String(this.form.category_id))?.title},
+        kind(){return this.types.find(item=>String(item.id)===String(this.form.type_id))?.market_kind},
+        rental(){return ['monthly','deposit'].includes(this.kind)},
         selectedType(){return this.types.find(item=>String(item.id)===String(this.form.type_id))?.title},
         selectedProvince(){return this.provinces.find(item=>String(item.id)===String(this.form.province_id))?.title},
         selectedCity(){return this.cities.find(item=>String(item.id)===String(this.form.city_id))?.title},

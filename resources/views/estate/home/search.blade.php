@@ -61,7 +61,7 @@
                 <button type="button" data-clear-search>پاک کردن سوابق</button>
                 <div data-searches class="flex flex-wrap gap-2"></div>
             </div>
-            <details class="s118-advanced-search">
+            <details class="s118-advanced-search" {{ request()->anyFilled(['type','min','max','rent_max','deposit_max','city'])?'open':'' }}>
                 <summary>فیلترهای بیشتر و محدوده قیمت</summary>
 
                 <div class="s118-search-fields s118-advanced-fields">
@@ -73,7 +73,7 @@
                         <select name="type">
                             <option value="">همه موارد</option>
                             @foreach($types as $type)
-                                <option value="{{ $type->id }}"
+                                <option data-kind="{{ $type->market_kind }}" value="{{ $type->id }}"
                                     {{ request('type') == $type->id ? 'selected' : '' }}>
                                     {{ $type->title }}
                                 </option>
@@ -82,14 +82,16 @@
                     </label>
 
                     <label>
-                        <span>حداقل قیمت (تومان)</span>
+                        <span>حداکثر ودیعه (تومان)</span><input name="deposit_max" type="number" min="0" value="{{ request('deposit_max') }}"></label>
+                    <label><span>حداکثر اجاره ماهانه (تومان)</span><input name="rent_max" type="number" min="0" value="{{ request('rent_max') }}"></label>
+                    <label><span>حداقل قیمت خرید (تومان)</span>
                         <input type="number" name="min" min="0"
                                value="{{ request('min') }}"
                                placeholder="حداقل بودجه">
                     </label>
 
                     <label>
-                        <span>حداکثر قیمت (تومان)</span>
+                        <span>حداکثر قیمت خرید (تومان)</span>
                         <input type="number" name="max" min="0"
                                value="{{ request('max') }}"
                                placeholder="حداکثر بودجه">

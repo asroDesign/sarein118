@@ -2,10 +2,10 @@
 <section class="s118-hero">
     <div class="s118-container s118-hero-inner">
         <div class="s118-hero-content">
-            <span class="s118-eyebrow">سامانه تخصصی خرید و فروش ملک در سرعین</span>
+            <span class="s118-eyebrow">سامانه تخصصی املاک سرعین</span>
 
             <h1>
-                خرید و فروش آپارتمان و ملک در سرعین
+                خرید، فروش، رهن و اجاره ماهانه آپارتمان و ملک در سرعین
                 <span>جای خوب زندگی، سرمایه‌ای برای آینده</span>
             </h1>
 

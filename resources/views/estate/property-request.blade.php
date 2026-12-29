@@ -34,12 +34,17 @@
                         @endforeach
                     </select>
                 </label>
-                <details class="span-all">
-                    <summary class="cursor-pointer text-primary">بودجه، متراژ و امکانات برای تطبیق هوشمند خرید (اختیاری)</summary>
+                <label class="span-all">نوع درخواست<select name="rental_type"><option value="">خرید ملک</option>
+                    @foreach($types as $type)
+                        @if(in_array($type->market_kind,['monthly','deposit']))<option data-kind="{{ $type->market_kind }}" value="{{ $type->id }}" {{ old('rental_type')==$type->id?'selected':'' }}>{{ $type->title }}</option>@endif
+                    @endforeach
+                </select></label>
+                <details class="span-all" {{ $errors->propertyRequest->any()?'open':'' }}>
+                    <summary class="cursor-pointer text-primary">بودجه، متراژ و امکانات برای تطبیق هوشمند ملک (اختیاری)</summary>
                     <div class="grid sm:grid-cols-2 gap-4 mt-4">
                         <label>نام و نام خانوادگی<input name="name" maxlength="100" autocomplete="name" value="{{ old('name') }}"></label>
                         <label>محله<input name="district" maxlength="100" value="{{ old('district') }}"></label>
-                        @foreach(['rooms'=>'تعداد اتاق','min_budget'=>'حداقل بودجه (تومان)','max_budget'=>'حداکثر بودجه (تومان)','min_area'=>'حداقل متراژ','max_area'=>'حداکثر متراژ'] as $key=>$title)
+                        @foreach(['rooms'=>'تعداد اتاق','max_deposit'=>'سقف ودیعه (تومان)','max_rent'=>'سقف اجاره ماهانه (تومان)','min_budget'=>'حداقل بودجه (تومان)','max_budget'=>'حداکثر بودجه (تومان)','min_area'=>'حداقل متراژ','max_area'=>'حداکثر متراژ'] as $key=>$title)
                             <label>{{ $title }}<input name="{{ $key }}" inputmode="numeric" dir="ltr" value="{{ old($key) }}"></label>
                         @endforeach
                     </div>
@@ -48,6 +53,7 @@
                 <label class="span-all">ویژگی‌های مد نظر
                     <textarea name="requirements" required rows="3" maxlength="2000" placeholder="مثلاً آپارتمان دوخوابه، حدود ۹۰ متر، با آسانسور و پارکینگ، نزدیک مرکز شهر">{{ old('requirements') }}</textarea>
                 </label>
+                @if(config('estate.sms_key'))<label class="span-all"><input type="checkbox" name="sms_consent" value="1">ارسال پیامک ثبت درخواست و پیشنهاد ملک متناسب را می‌پذیرم.</label>@endif
                 <label>شماره همراه
                     <input type="tel" name="mobile" autocomplete="tel-national" dir="ltr" required maxlength="11" placeholder="09123456789" value="{{ old('mobile') }}">
                 </label>

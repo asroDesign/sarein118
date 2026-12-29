@@ -13,13 +13,13 @@ class EstateSeo {
         $s=self::settings(); $brand=$s['COMPANY_NAME']??'خانه‌نو';
         $canonical=$ad ? route('advertisingShow',$ad->id) : request()->url();
         if (!$ad && ((int) request('page',1))>1) $canonical.='?page='.((int) request('page',1));
-        $title=$ad ? ($ad->seo_title ?: $ad->title.' | '.$brand) : ($s['SEO_HOME_TITLE']??'خرید و فروش ملک | '.$brand);
+        $title=$ad ? ($ad->seo_title ?: $ad->title.' | '.$brand) : ($s['SEO_HOME_TITLE']??'خرید، فروش، رهن و اجاره ماهانه ملک | '.$brand);
         if (!$ad && ((int) request('page',1))>1) $title.=' | صفحه '.((int) request('page',1));
-        $description=$ad ? ($ad->seo_description ?: Str::limit(trim(strip_tags($ad->description)),160,'')) : ($s['SEO_HOME_DESCRIPTION']??'خانه بعدی خود را پیدا کنید؛ آگهی‌های خرید و فروش آپارتمان، ویلا و زمین با اطلاعات کامل.');
+        $description=$ad ? ($ad->seo_description ?: Str::limit(trim(strip_tags($ad->description)),160,'')) : ($s['SEO_HOME_DESCRIPTION']??'خانه بعدی خود را پیدا کنید؛ آگهی‌های خرید، فروش، رهن و اجاره ماهانه آپارتمان، ویلا و زمین با اطلاعات کامل.');
         if (!$ad) {
             // Older installations may still use the original seeded page metadata.
-            $title = str_replace('خرید، فروش و اجاره','خرید و فروش',$title);
-            $description = str_replace('خرید، فروش و اجاره','خرید و فروش',$description);
+            $title = str_replace('خرید، فروش و اجاره','خرید، فروش، رهن و اجاره ماهانه',$title);
+            $description = str_replace('خرید، فروش و اجاره','خرید، فروش، رهن و اجاره ماهانه',$description);
         }
         $image=$ad ? ($ad->seo_image ?: self::image($ad)) : url($s['SEO_SOCIAL_IMAGE']??'/images/logo.png');
         if (Str::endsWith(strtolower(parse_url($image, PHP_URL_PATH) ?: ''), '.svg')) $image=asset('images/logo.png');

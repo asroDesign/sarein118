@@ -52,7 +52,16 @@
     updateAmenities();
     const amount = form.elements.amount;
     const agreement = form.elements.agreement_amount;
-    function updatePrice() { amount.disabled = agreement.checked; amount.required = !agreement.checked; }
+    function updatePrice() {
+        const kind=form.elements.type_id.selectedOptions[0]?.dataset.kind;
+        const rental=['monthly','deposit'].includes(kind);
+        for (const [input,visible] of [[amount,!rental],[form.elements.deposit_amount,rental],[form.elements.monthly_rent,kind==='monthly']]) {
+            input.closest('label').hidden=!visible;
+            input.disabled=!visible || agreement.checked;
+            input.required=!input.disabled;
+        }
+    }
+    form.elements.type_id.addEventListener('change',updatePrice);
     agreement.addEventListener('change', updatePrice);
     updatePrice();
     let previews = [];

@@ -34,7 +34,8 @@ class EstateSubmissionController extends Controller
     public function store(EstateSubmissionRequest $request)
     {
         $data=$request->validated();
-        $type=Type::findOrFail($data['type_id']);
+        $type=Type::market()->findOrFail($data['type_id']);
+        $data=\App\Support\HousingPrice::normalize($data,$type->market_kind);
         $needsPayment=(bool)$type->is_planed && ($type->amount-$type->offer)>0 && !in_array($request->user()->role,['admin','consultant']);
         $pending=$request->hasSession() ? (array)$request->session()->get('estate_pending_uploads',[]) : [];
         $files=[];
@@ -52,11 +53,11 @@ class EstateSubmissionController extends Controller
                 }
                 $image=null;
                 if($request->hasFile('pic')) {
-                    $image=$request->file('pic')->store('ads','uploads');
+                    $image=\App\Support\ListingImage::store($request->file('pic'));
                     if (!$image) throw new \RuntimeException('Could not store listing image.');
                     $files[]=$image;
                 } elseif(!empty($pending['pic'][0]['path']) && Storage::disk('local')->exists($pending['pic'][0]['path'])) {
-                    $image=Storage::disk('uploads')->putFile('ads',new File(Storage::disk('local')->path($pending['pic'][0]['path'])));
+                    $image=\App\Support\ListingImage::store(new File(Storage::disk('local')->path($pending['pic'][0]['path'])));
                     if (!$image) throw new \RuntimeException('Could not restore listing image.');
                     $files[]=$image;
                 }
@@ -67,6 +68,7 @@ class EstateSubmissionController extends Controller
                     'category_id'=>$data['category_id'],'type_id'=>$type->id,'title'=>$data['title'],
                     'description'=>\App\Support\RichText::sanitize($data['description']),'meta'=>Str::limit(strip_tags($data['description']),150,''),
                     'url'=>Str::uuid()->toString(),'address'=>$data['address'],'image_url'=>$image,
+                    'deposit_amount'=>$data['deposit_amount'],'monthly_rent'=>$data['monthly_rent'],'district'=>$data['district']??null,
                     'amount'=>$request->boolean('agreement_amount')?null:($data['amount']??null),
                     'agreement_amount'=>$request->boolean('agreement_amount'),'show_info'=>$request->boolean('show_info'),
                     'instantaneous'=>$request->boolean('instantaneous'),'is_request'=>$request->boolean('is_request'),
@@ -98,9 +100,9 @@ class EstateSubmissionController extends Controller
                 foreach($galleryUploads as $file) {
                     if(is_string($file)) {
                         if(!Storage::disk('local')->exists($file)) continue;
-                        $path=Storage::disk('uploads')->putFile('ads',new File(Storage::disk('local')->path($file)));
+                        $path=\App\Support\ListingImage::store(new File(Storage::disk('local')->path($file)));
                     } else {
-                        $path=$file->store('ads','uploads');
+                        $path=\App\Support\ListingImage::store($file);
                     }
                     if (!$path) throw new \RuntimeException('Could not store gallery image.');
                     $files[]=$path;

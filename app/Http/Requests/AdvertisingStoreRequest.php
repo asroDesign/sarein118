@@ -65,6 +65,6 @@ class AdvertisingStoreRequest extends FormRequest
         foreach ($publicRules as $field=>$constraints) {
             if (strpos($field,'extraData')===0 || in_array($field,['city_id','property_id.*'],true)) $rules[$field]=$constraints;
         }
-        return $rules;
+        return array_replace($rules, \App\Support\HousingPrice::rules($this->input('type_id'),$this->boolean('agreement_amount')));
     }
 }

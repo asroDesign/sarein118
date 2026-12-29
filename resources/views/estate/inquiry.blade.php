@@ -9,7 +9,7 @@
         <label class="span-all">زمان بازدید به وقت تهران<select name="slot"><option value="">برای بازدید یک ساعت آزاد انتخاب کنید</option>
             @foreach($slots as $slot)<option value="{{ $slot->id }}">{{ \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($slot->starts_at))->format('l j F Y، ساعت H:i') }} · مشاور {{ $slot->advisor_id }}</option>@endforeach
         </select></label>
-        @if(config('estate.sms_key'))<label class="span-all"><input type="checkbox" name="sms_consent" value="1">ارسال پیامک تأیید و یادآوری همین بازدید را می‌پذیرم.</label>@endif
+        @if(config('estate.sms_key'))<label class="span-all"><input type="checkbox" name="sms_consent" value="1">ارسال پیامک تأیید، لغو و یادآوری همین بازدید را می‌پذیرم.</label>@endif
         <button class="button" name="intent" value="visit">درخواست بازدید</button>
         @else<p class="fine span-all">زمان آزادی برای رزرو نیست. برای هماهنگی درخواست تماس بدهید.</p>@endif
         <button name="intent" value="call" class="outline">با من تماس بگیرید</button>

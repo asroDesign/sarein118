@@ -113,3 +113,8 @@ if (blocks) {
         };
     }
 }
+document.querySelectorAll('[data-source]').forEach(b=>b.addEventListener('click',()=>{
+    const field=document.querySelector('#source');
+    field.value=b.dataset.source;
+    field.focus();
+}));

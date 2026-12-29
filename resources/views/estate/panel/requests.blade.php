@@ -25,7 +25,7 @@
     @if($board)<div class="flex justify-between"><b>{{ $stages[$stage] }}</b><span class="pill">{{ $rows->total() }}</span></div>@endif
     @forelse($rows as $lead)
         <article class="panel" @if($board) draggable="true" @endif>
-            <div class="flex flex-wrap items-center justify-between gap-2"><a class="text-primary font-bold" href="/dashboard/property-requests/{{ $lead->id }}">{{ $lead->name ?: 'درخواست '.$lead->id }} · {{ $lead->category }} در {{ $lead->city }}</a>
+            <div class="flex flex-wrap items-center justify-between gap-2"><a class="text-primary font-bold" href="/dashboard/property-requests/{{ $lead->id }}">{{ $lead->name ?: 'درخواست '.$lead->id }} · {{ $lead->type ?: 'خرید' }} · {{ $lead->category }} در {{ $lead->city }}</a>
                 <span class="status-badge {{ $lead->contacted_at?'active':'pending' }}">{{ $stages[$lead->stage] }}</span></div>
             <small>{{ \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($lead->created_at))->format('j F Y، H:i') }}</small>
             <p class="break-words {{ $board?'line-clamp-3':'' }}">{{ $lead->requirements }}</p>

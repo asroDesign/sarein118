@@ -22,6 +22,7 @@ class TypeController extends Controller
     public function store(TypeRequest $request)
     {
         $data=new Type($request->all());
+        if (!$data->exp_date_ads) $data->exp_date_ads=365;
         $data->save();
         session()->flash('success','نوع آگهی با موفقیت ثبت شد');
         return redirect()->route('dashboard.types.list');
@@ -41,7 +42,8 @@ class TypeController extends Controller
                 'offer'        => ['required','numeric'],
             ]);
         }
-        $data->update($request->all());
+        if ($data->market_kind!==Type::kind($request->title)) return back()->withErrors(['title'=>'برای تغییر ماهیت معامله نوع جدید بسازید.'],'typeForm');
+        $data->update($request->filled('exp_date_ads')?$request->all():$request->except('exp_date_ads'));
         session()->flash('success','نوع آگهی با موفقیت ویرایش شد');
         return redirect()->route('dashboard.types.list');
     }

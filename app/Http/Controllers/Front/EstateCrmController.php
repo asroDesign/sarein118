@@ -103,10 +103,10 @@ class EstateCrmController extends EstatePanelController
         return response()->streamDownload(function () use ($query) {
             $file = fopen('php://output','w');
             fwrite($file,"\xEF\xBB\xBF");
-            fputcsv($file,['کد','نام','موبایل','شهر','ملک','نوع','حداقل بودجه','حداکثر بودجه','توضیحات','مرحله','پیگیری','مشاور','کمیسیون']);
+            fputcsv($file,['کد','نام','موبایل','شهر','ملک','نوع','حداقل بودجه','حداکثر بودجه','سقف ودیعه','سقف اجاره ماهانه','محله','توضیحات','مرحله','پیگیری','مشاور','کمیسیون']);
             $query->orderBy('r.id')->chunk(250,function ($rows) use ($file) {
                 foreach ($rows as $r) {
-                    $cells = [$r->id,$r->name,$r->mobile,$r->city,$r->category,$r->type,$r->min_budget,$r->max_budget,$r->requirements,self::STAGES[$r->stage],$r->follow_at,$r->advisor_id,$r->commission];
+                    $cells = [$r->id,$r->name,$r->mobile,$r->city,$r->category,$r->type,$r->min_budget,$r->max_budget,$r->max_deposit,$r->max_rent,$r->district,$r->requirements,self::STAGES[$r->stage],$r->follow_at,$r->advisor_id,$r->commission];
                     fputcsv($file,array_map(function ($cell) {
                         return preg_match('/^\s*[=+@-]/u',(string)$cell) ? "'".$cell : $cell;
                     },$cells),',','"','');

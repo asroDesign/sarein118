@@ -1,7 +1,7 @@
 <?php
 namespace App\Support;
 
-use App\Models\Advertising;
+use App\Models\{Advertising,Type};
 
 class ListingMatch
 {
@@ -51,8 +51,16 @@ class ListingMatch
     public static function score($ad, $lead)
     {
         $checks = $weights = [];
+        $rental = in_array($ad->type->market_kind ?? null,['monthly','deposit'],true);
+        if ($rental) {
+            foreach (['max_deposit'=>['ودیعه','deposit_amount'],'max_rent'=>['اجاره ماهانه','monthly_rent']] as $key=>[$title,$field]) {
+                if (!isset($lead->$key)) continue;
+                $checks[$title] = !$ad->agreement_amount && isset($ad->$field) && $ad->$field <= $lead->$key;
+                $weights[$title] = 30;
+            }
+        }
         if ($lead->district) {
-            $checks['محله'] = mb_strpos(self::normalize($ad->address),self::normalize($lead->district))!==false;
+            $checks['محله'] = mb_strpos(self::normalize(($ad->district ?? '').' '.$ad->address),self::normalize($lead->district))!==false;
             $weights['محله'] = 20;
         }
         $wanted = empty($lead->listing_id) ? self::normalize($lead->requirements ?? '') : '';
@@ -63,6 +71,7 @@ class ListingMatch
             $weights['اتاق'] = 15;
         }
         foreach (['budget'=>'بودجه','area'=>'متراژ'] as $field=>$title) {
+            if ($rental && $field==='budget') continue;
             $min = $lead->{'min_'.$field};
             $max = $lead->{'max_'.$field};
             if ($field==='budget' && $min===null && $max===null && empty($lead->listing_id)) {
@@ -99,8 +108,12 @@ class ListingMatch
     public static function suggestions($lead)
     {
         $top = collect();
-        Advertising::saleOffers()->where('city_id',$lead->city_id)->where('category_id',$lead->category_id)
-            ->with('info')->chunkById(100, function ($ads) use (&$top,$lead) {
+        $kind = Type::kind($lead->type ?? '');
+        if (!$kind && !empty($lead->type_id)) $kind = optional(Type::find($lead->type_id))->market_kind;
+        if (!$kind && (!empty($lead->type_id) || !empty($lead->type))) return $top;
+        $query = in_array($kind,['monthly','deposit'],true) ? Advertising::rentalOffers($kind) : Advertising::saleOffers();
+        $query->where('city_id',$lead->city_id)->where('category_id',$lead->category_id)
+            ->with(['info','type'])->chunkById(100, function ($ads) use (&$top,$lead) {
                 foreach ($ads as $ad) $top->push(self::score($ad,$lead));
                 $top = $top->sortByDesc('score')->take(8)->values();
             });

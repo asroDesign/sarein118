@@ -10,8 +10,8 @@
     </tr></thead><tbody>
         <tr><th>شهر</th>@foreach($ads as $ad)<td>{{ optional($ad->city)->title }}</td>@endforeach</tr>
         <tr><th>نوع</th>@foreach($ads as $ad)<td>{{ optional($ad->category)->title }} · {{ optional($ad->type)->title }}</td>@endforeach</tr>
-        <tr><th>قیمت (تومان)</th>@foreach($ads as $ad)<td>{{ $ad->agreement_amount || !$ad->amount?'توافقی':number_format($ad->amount) }}</td>@endforeach</tr>
-        <tr><th>قیمت هر متر (تومان)</th>@foreach($ads as $ad)@php($area=\App\Support\ListingMatch::number($ad,'area'))<td>{{ $area && !$ad->agreement_amount && $ad->amount?number_format($ad->amount/$area):'—' }}</td>@endforeach</tr>
+        <tr><th>قیمت (تومان)</th>@foreach($ads as $ad)<td>{{ \App\Support\HousingPrice::label($ad) }}</td>@endforeach</tr>
+        <tr><th>قیمت هر متر (تومان)</th>@foreach($ads as $ad)@php($area=\App\Support\ListingMatch::number($ad,'area'))<td>{{ $area && !in_array($ad->type->market_kind,['monthly','deposit']) && !$ad->agreement_amount && $ad->amount?number_format($ad->amount/$area):'—' }}</td>@endforeach</tr>
         @foreach($ads->pluck('info')->collapse()->pluck('name')->unique() as $name)<tr><th>{{ $name }}</th>@foreach($ads as $ad)<td>{{ optional($ad->info->firstWhere('name',$name))->value ?? '—' }}</td>@endforeach</tr>@endforeach
     </tbody></table></div>
     <a class="outline" href="/#listings" data-clear-compare>پاک کردن مقایسه</a>

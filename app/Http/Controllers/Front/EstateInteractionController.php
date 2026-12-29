@@ -58,7 +58,7 @@ class EstateInteractionController extends Controller
     {
         $term = $request->validate(['q'=>'required|string|min:2|max:120'])['q'];
         return response()->json(Advertising::published()->where(function ($query) use ($term) {
-            $query->where('title','like','%'.$term.'%')->orWhere('address','like','%'.$term.'%');
+            $query->where('title','like','%'.$term.'%')->orWhere('address','like','%'.$term.'%')->orWhere('district','like','%'.$term.'%');
         })->latest()->limit(8)->pluck('title'));
     }
 

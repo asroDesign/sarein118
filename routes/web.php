@@ -185,6 +185,7 @@ Route::namespace('App\Http\Controllers\Front')->group(function (){
     Route::get('estate-hints','EstateInteractionController@hints')->middleware('throttle:90,1,estate-hints');
     Route::get('compare','EstateInteractionController@compare');
     Route::match(['get','post'],'valuation','EstateController@valuation')->middleware('throttle:30,1,valuation');
+    Route::get('areas/{city}/{district?}','EstatePreferenceController@area')->whereNumber('city')->name('estate.area');
     Route::get('property-tools','EstateInteractionController@tools');
     Route::get('advertising/{id}','EstateController@show')->name('advertisingShow');
     Route::post('share_ads','IndexController@share_product')->name('advertisingShare');
@@ -253,6 +254,14 @@ Route::get('/login', [\App\Http\Controllers\Front\EstateController::class,'page'
 Route::middleware(['auth:sanctum','verified'])->group(function () {
     $panel = \App\Http\Controllers\Front\EstatePanelController::class;
     Route::get('/dashboard', [$panel,'index'])->name('dashboard.main');
+    $prefs = \App\Http\Controllers\Front\EstatePreferenceController::class;
+    Route::post('/user/searches',[$prefs,'saveSearch']);
+    Route::match(['patch','delete'],'/user/searches/{id}',[$prefs,'changeSearch'])->whereNumber('id');
+    Route::patch('/user/sms-consent',[$prefs,'consent']);
+    Route::get('/dashboard/estate-settings',[$prefs,'settings']);
+    Route::post('/dashboard/estate-settings',[$prefs,'saveSettings']);
+    Route::post('/dashboard/estate-paths',[$prefs,'redirectPath']);
+    Route::delete('/dashboard/estate-paths/{id}',[$prefs,'removePath'])->whereNumber('id');
     $crm = \App\Http\Controllers\Front\EstateCrmController::class;
     Route::get('/dashboard/property-requests/export', [$crm,'export']);
     Route::get('/dashboard/property-requests/{id}', [$crm,'lead'])->whereNumber('id');

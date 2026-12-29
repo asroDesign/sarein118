@@ -13,38 +13,33 @@ class EstateController extends Controller {
     public static function published() { return Advertising::published(); }
     public function index(Request $request,$city=null,$cat_url=null) {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
-        $filters=$request->validate(['urgent'=>'nullable|boolean','certified'=>'nullable|boolean','reduced'=>'nullable|boolean','city'=>'nullable|integer','q'=>'nullable|string|max:120','province'=>'nullable|integer','category'=>'nullable|integer','type'=>'nullable|integer','min'=>'nullable|integer|min:0','max'=>'nullable|integer|min:0','sort'=>'nullable|in:newest,cheapest,expensive','page'=>'nullable|integer|min:1']);
-        $query=self::published()->with(['category','province','type']);
+        $filters=$request->validate(\App\Support\EstateSearch::RULES+['sort'=>'nullable|in:newest,cheapest,expensive','page'=>'nullable|integer|min:1']);
+        $query=\App\Support\EstateSearch::listings($filters)->with(['category','province','type']);
         if ($city) $query->where('province_id',Province::where('Url',$city)->firstOrFail()->id);
         if ($cat_url) $query->where('category_id',Category::where('url',$cat_url)->firstOrFail()->id);
-        if ($request->filled('q')) $query->where(function($q) use($request){$q->where('title','like','%'.$request->q.'%')->orWhere('description','like','%'.$request->q.'%')->orWhere('address','like','%'.$request->q.'%');});
-        foreach (['province','category','type','city'] as $key) if ($request->filled($key)) $query->where($key.'_id',$request->$key);
-        if ($request->boolean('urgent')) $query->where('instantaneous',1);
-        if ($request->boolean('certified')) $query->where('is_certified',1);
-        if ($request->boolean('reduced')) {
-            $query->where('agreement_amount',0)->where('amount','>',0)->where('amount','<',function ($prices) {
-                $prices->select('amount')->from('listing_prices')->whereColumn('listing_id','advertisings.id')->latest('id')->offset(1)->limit(1);
-            });
-        }
-        if ($request->filled('min')) $query->where('amount','>=',$request->min);
-        if ($request->filled('max')) $query->where('amount','<=',$request->max);
-        if ($request->sort==='cheapest') $query->orderBy('amount'); elseif($request->sort==='expensive') $query->orderByDesc('amount'); else $query->latest();
+        if (in_array($request->sort,['cheapest','expensive'],true)) {
+            $direction = $request->sort==='cheapest'?'asc':'desc';
+            $query->orderByRaw('CASE WHEN monthly_rent IS NULL THEN 0 ELSE 1 END')->orderBy('amount',$direction)
+                ->orderBy('monthly_rent',$direction)->orderBy('deposit_amount',$direction);
+        } else $query->latest();
         $ads=$query->paginate(9)->withQueryString();
         $seo=EstateSeo::make();
         if ($city || $cat_url) {$seo['title']=($cat_url ? Category::where('url',$cat_url)->value('title').' در ' : 'املاک ').Province::where('Url',$city)->value('title').' | '.$seo['brand'];$seo['schema']['name']=$seo['title'];}
         $settings = DB::table('settings')->whereIn('key',['ESTATE_BLOCKS','ESTATE_VISIBLE'])->pluck('value','key');
         $blocks = array_intersect(EstateHome::order($settings['ESTATE_BLOCKS'] ?? null),EstateHome::visible($settings['ESTATE_VISIBLE'] ?? null));
-        $featured = in_array('featured',$blocks) && $request->is('/') && !array_filter($filters)
+        $featured = in_array('featured',$blocks) && $request->is('/') && !array_filter($filters,function ($value) { return $value!==null; })
             ? self::published()->where('is_vip', 1)->with(['category','province','type'])->latest('updated_at')->get()
             : collect();
         $cities = City::whereNotNull('title')->where('title','!=','')->orderBy('title')->get(['id','title']);
-        return view('estate.index',['blocks'=>$blocks,'amenities'=>\App\Models\Property::where('status',1)->orderBy('title')->get(['id','title']),'featured'=>$featured,'cities'=>$cities,'ads'=>$ads,'seo'=>$seo,'provinces'=>Province::orderBy('title')->get(),'categories'=>Category::where('status',1)->get(),'types'=>Type::market()->get(),'total'=>self::published()->count()]);
+        $districtPrices=in_array('market',$blocks) && $ads->currentPage()===1 && !$city && !$cat_url
+            && !$request->anyFilled(['type','deposit_max','rent_max']) ? EstateHome::districtPrices($filters) : collect();
+        return view('estate.index',['districtPrices'=>$districtPrices,'blocks'=>$blocks,'amenities'=>\App\Models\Property::where('status',1)->orderBy('title')->get(['id','title']),'featured'=>$featured,'cities'=>$cities,'ads'=>$ads,'seo'=>$seo,'provinces'=>Province::orderBy('title')->get(),'categories'=>Category::where('status',1)->get(),'types'=>Type::market()->get(),'total'=>self::published()->count()]);
     }
     public function requestProperty(Request $request)
     {
-        $input = $request->only('mobile','city_id','category_id','requirements','name','district',
+        $input = $request->only('mobile','city_id','category_id','requirements','name','district','sms_consent','rental_type','max_deposit','max_rent',
             'min_budget','max_budget','min_area','max_area','rooms','amenities');
-        foreach (['min_budget','max_budget','min_area','max_area','rooms'] as $key) {
+        foreach (['max_deposit','max_rent','min_budget','max_budget','min_area','max_area','rooms'] as $key) {
             if (is_string($input[$key] ?? null)) $input[$key] = convertNumbers($input[$key], false);
         }
         if (is_string($input['mobile'] ?? null)) {
@@ -52,6 +47,10 @@ class EstateController extends Controller {
         }
         $validator = Validator::make($input, [
             'name'=>'nullable|string|max:100', 'district'=>'nullable|string|max:100',
+            'sms_consent'=>'nullable|boolean',
+            'rental_type'=>['nullable','integer',Rule::in(Type::rentals()->pluck('id')->all())],
+            'max_rent'=>'nullable|integer|min:0|max:999999999999999',
+            'max_deposit'=>'nullable|integer|min:0|max:999999999999999',
             'min_budget'=>'nullable|integer|min:0|max:999999999999999',
             'max_budget'=>'nullable|integer|min:1|max:999999999999999'.($request->filled('min_budget')?'|gte:min_budget':''),
             'min_area'=>'nullable|integer|min:1|max:10000000',
@@ -74,7 +73,12 @@ class EstateController extends Controller {
             return redirect($target)->withErrors($validator, 'propertyRequest')->withInput(array_filter($input, 'is_scalar'));
         }
         $data = $validator->validated();
-        $data['type_id'] = Type::market()->where('title','خرید')->value('id');
+        $data['type_id'] = $data['rental_type'] ?? Type::market()->where('title','خرید')->value('id');
+        if (!empty($data['rental_type'])) {
+            unset($data['min_budget'],$data['max_budget']);
+            if (Type::rentals()->findOrFail($data['type_id'])->market_kind==='deposit') unset($data['max_rent']);
+        } else unset($data['max_deposit'],$data['max_rent']);
+        unset($data['rental_type']);
         $data['amenities'] = json_encode(array_values($data['amenities'] ?? []));
         DB::table('property_requests')->insert($data + ['created_at'=>now(),'updated_at'=>now()]);
         return redirect($target)->with('property_requested', true);
@@ -111,13 +115,14 @@ class EstateController extends Controller {
     public function show(Request $request,$id) {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
         $ad=self::published()->with(['category','province','type','info','gallery'])->findOrFail($id);
-        $similar=self::published()->with(['category','province','type'])->where('id','!=',$ad->id)->where('category_id',$ad->category_id)->latest()->limit(3)->get();
+        $similar=self::published()->with(['category','province','type'])->where('id','!=',$ad->id)->where('category_id',$ad->category_id)->where('type_id',$ad->type_id)->latest()->limit(3)->get();
         $slots = DB::table('visit_slots')->where('available',true)->where('starts_at','>',now())->where('starts_at','<',$ad->exp_date)
             ->whereNotIn('id',DB::table('estate_visits')->whereNotNull('active_slot')->select('active_slot'))
             ->orderBy('starts_at')->limit(100)->get();
-        $history = DB::table('listing_prices')->where('listing_id',$id)->latest('id')->limit(30)->get();
+        $rental = in_array($ad->type->market_kind,['monthly','deposit'],true);
+        $history = $rental ? collect() : DB::table('listing_prices')->where('listing_id',$id)->latest('id')->limit(30)->get();
         $area = \App\Support\ListingMatch::number($ad,'area');
-        $valuation = \App\Support\PropertyValuation::forListing($ad);
+        $valuation = $rental ? null : \App\Support\PropertyValuation::forListing($ad);
         return view('estate.show',compact('slots','history','area','valuation')+['ad'=>$ad,'similar'=>$similar,'seo'=>EstateSeo::make($ad)]);
     }
     public function page(Request $request) {
@@ -179,7 +184,8 @@ class EstateController extends Controller {
     public function sitemap() {
         $ads=self::published()->where('seo_noindex',false)->select('id','updated_at')->get();
         $blogs = Blog::published()->get(['url','updated_at']);
-        return response()->view('estate.sitemap',compact('ads','blogs'))->header('Content-Type','application/xml; charset=UTF-8');
+        $areas=self::published()->where('seo_noindex',false)->select('city_id','district')->distinct()->get();
+        return response()->view('estate.sitemap',compact('ads','blogs','areas'))->header('Content-Type','application/xml; charset=UTF-8');
     }
     public function robots() { return response("User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /user\nDisallow: /login\nSitemap: ".url('/sitemap.xml')."\n",200)->header('Content-Type','text/plain'); }
 }

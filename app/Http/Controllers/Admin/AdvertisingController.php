@@ -102,7 +102,7 @@ class AdvertisingController extends Controller
                     $listing->is_certified = $request->boolean('is_certified');
                 }
                 unset($data['is_certified']);
-                $listing->fill($data);
+                $listing->fill(\App\Support\HousingPrice::normalize($data,Type::market()->findOrFail($data['type_id'])->market_kind));
                 $listing->description = \App\Support\RichText::sanitize($data['description']);
                 $listing->meta = \Illuminate\Support\Str::limit(strip_tags($listing->description), 150, '');
                 $listing->property_id = $data['property_id'] ?? [];
@@ -185,6 +185,7 @@ class AdvertisingController extends Controller
     public function changeStatus($id)
     {
         $ads=Advertising::findOrFail($id);
+        abort_if(!$ads->status && !Type::market()->whereKey($ads->type_id)->exists(),422,'نوع معامله فعال یا مجاز نیست.');
         abort_if(!$ads->status && ($ads->extraData->payment_required ?? false),422,'هزینه آگهی هنوز تسویه نشده است.');
         $ads->status==0 ?  $ads->status=1 : $ads->status=0;
         $ads->update();

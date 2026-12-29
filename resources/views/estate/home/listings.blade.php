@@ -9,7 +9,7 @@
                 @if(request()->filled('q') || request()->filled('category'))
                     نتایج جستجوی املاک
                 @else
-                    جدیدترین آگهی‌های خرید و فروش ملک در سرعین
+                    جدیدترین آگهی‌های خرید، فروش، رهن و اجاره ماهانه ملک در سرعین
                 @endif
             </h2>
         </div>
@@ -30,6 +30,17 @@
         <a data-comparison class="button" hidden>مقایسه</a>
         <button class="text-primary" type="button" data-toggle-list>نمای فهرستی</button>
     </div>
+    @auth
+    @if(request()->anyFilled(array_keys(\App\Support\EstateSearch::RULES)))
+    <form action="/user/searches" method="post" class="panel mb-5">@csrf
+        @foreach(request()->only(array_keys(\App\Support\EstateSearch::RULES)) as $key=>$value)
+            @if($value!==null)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+        @endforeach
+        <label>نام جستجو<input name="name" required maxlength="80" placeholder="مثلاً آپارتمان نزدیک مرکز شهر"></label>
+        <button class="button">ذخیره فیلترهای فعلی و فعال‌سازی اعلان</button>
+    </form>
+    @endif
+    @endauth
     <div class="s118-category-pills">
         <a href="/#listings"
            class="{{ !request('category') ? 'active' : '' }}">

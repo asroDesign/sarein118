@@ -16,7 +16,7 @@ class EstateSubmissionTest extends TestCase
         $city=City::whereNotNull('province_id')->firstOrFail();
         return ['title'=>'آگهی آزمایشی فرم جدید','description'=>str_repeat('توضیحات تست ملک. ',30),
             'category_id'=>Category::where('status',1)->firstOrFail()->id,
-            'type_id'=>Type::where('is_planed',0)->firstOrFail()->id,
+            'type_id'=>Type::market(true)->where('is_planed',0)->firstOrFail()->id,
             'province_id'=>$city->province_id,'city_id'=>$city->id,'address'=>'نشانی آزمایشی',
             'amount'=>'۵۰۰۰۰۰۰۰۰','area'=>'۱۱۰','rooms'=>'۲','floor'=>'۳'];
     }

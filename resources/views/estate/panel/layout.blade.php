@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $title }} | {{ $brand }}</title>
-    <link rel="stylesheet" href="/estate/ui.css?v=4">
-    <script src="/estate/panel.js?v=5" defer></script>
+    <link rel="stylesheet" href="/estate/ui.css?v=7">
+    <script src="/estate/panel.js?v=6" defer></script>
+@php $appearance=\App\Support\EstateSeo::settings(); @endphp
+@include('estate.appearance')
 </head>
 <body class="estate-panel">
 <a class="skip" href="#panel-main">رفتن به محتوای پنل</a>
@@ -19,7 +21,7 @@
     ])->map(function ($row) { return array_combine(['href','label','icon'],$row); });
 @endphp
 <aside class="panel-sidebar" id="panel-sidebar">
-    <a class="panel-brand" href="/"><svg class="p-icon"><use href="/estate/solar.svg#i-home"/></svg>{{ $brand }}</a>
+    <a class="panel-brand" href="/">@if(!empty($appearance['ESTATE_LOGO']))<img class="h-10 w-12 object-contain" alt="" src="{{ asset('files/'.$appearance['ESTATE_LOGO']) }}">@else<svg class="p-icon"><use href="/estate/solar.svg#i-home"/></svg>@endif {{ $brand }}</a>
     <nav aria-label="منوی پنل">
         @foreach($items as $item)
             @if(!empty($item['group']))<div class="workspace-label">{{ $item['group'] }}</div>@endif

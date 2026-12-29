@@ -7,7 +7,7 @@ class EstateSeeder extends Seeder {
     public function run() {
         DB::transaction(function(){
             $now=now();
-            $defaults=['COMPANY_NAME'=>'خانه‌نو','PAGE_TITLE'=>'خانه‌نو | خرید و فروش ملک','COMPANY_LOGO'=>'/images/logo.png','SITE_DESCRIPTION'=>'همراه شما در جستجوی خانه و انتخاب ملک','SEO_HOME_TITLE'=>'خرید و فروش ملک | خانه‌نو','SEO_HOME_DESCRIPTION'=>'آگهی‌های خرید و فروش آپارتمان، ویلا و زمین را در خانه‌نو ببینید. جستجو بر اساس موقعیت و بودجه، مشاهده مشخصات و ارتباط با آگهی‌دهنده.','SYSTEM_STATUS'=>'1','MAXIMUM_UPLOAD_SIZE'=>'5120'];
+            $defaults=['COMPANY_NAME'=>'خانه‌نو','PAGE_TITLE'=>'خانه‌نو | خرید، فروش، رهن و اجاره ماهانه ملک','COMPANY_LOGO'=>'/images/logo.png','SITE_DESCRIPTION'=>'همراه شما در جستجوی خانه و انتخاب ملک','SEO_HOME_TITLE'=>'خرید، فروش، رهن و اجاره ماهانه ملک | خانه‌نو','SEO_HOME_DESCRIPTION'=>'آگهی‌های خرید، فروش، رهن و اجاره ماهانه آپارتمان، ویلا و زمین را در خانه‌نو ببینید. جستجو بر اساس موقعیت و بودجه، مشاهده مشخصات و ارتباط با آگهی‌دهنده.','SYSTEM_STATUS'=>'1','MAXIMUM_UPLOAD_SIZE'=>'5120'];
             foreach($defaults as $key=>$value) if(!DB::table('settings')->where('key',$key)->exists()) DB::table('settings')->insert(compact('key','value')+['created_at'=>$now,'updated_at'=>$now]);
             $user=DB::table('users')->where('email','demo@estate.test')->value('id');
             if(!$user) $user=DB::table('users')->insertGetId(['first_name'=>'آگهی','last_name'=>'نمونه','mobile'=>'09000000000','email'=>'demo@estate.test','password'=>Hash::make(Str::random(40)),'role'=>'user','account_status'=>'active','created_at'=>$now,'updated_at'=>$now]);
@@ -26,7 +26,7 @@ class EstateSeeder extends Seeder {
                 if(!$id)$id=DB::table('categories')->insertGetId(['title'=>$title,'ename'=>$slug,'url'=>$slug,'status'=>1,'created_at'=>$now,'updated_at'=>$now]);
                 $cats[]=$id;
             }
-            $types=[];foreach(['فروش','خرید'] as $title){$id=DB::table('types')->where('title',$title)->value('id');if(!$id)$id=DB::table('types')->insertGetId(['title'=>$title,'status'=>1,'is_planed'=>0,'amount'=>0,'exp_date_ads'=>365,'created_at'=>$now,'updated_at'=>$now]);$types[]=$id;}
+            $types=[];foreach(['فروش','خرید','رهن کامل','اجاره ماهانه','رهن و اجاره'] as $title){$id=DB::table('types')->where('title',$title)->value('id');if(!$id)$id=DB::table('types')->insertGetId(['title'=>$title,'status'=>1,'is_planed'=>0,'amount'=>0,'exp_date_ads'=>365,'created_at'=>$now,'updated_at'=>$now]);$types[]=$id;}
             $titles=['آپارتمان روشن با تراس دلباز','ویلای مدرن در دل طبیعت','آپارتمان نوساز با چشم‌انداز شهر','دفتر کار آرام و خوش‌دسترسی','خانه‌ای دلباز برای خانواده','زمین مسکونی با موقعیت مناسب','آپارتمان دوخوابه نزدیک پارک','ویلای خانوادگی با حیاط سبز','واحد اداری با نور طبیعی','آپارتمان نقلی و خوش‌نقشه','ویلای دوبلکس با تراس سبز','آپارتمان بازسازی‌شده در مرکز شهر'];
             foreach($titles as $i=>$title){
                 $slug='estate-demo-'.($i+1);if(DB::table('advertisings')->where('url',$slug)->exists()) continue;

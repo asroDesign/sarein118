@@ -1,0 +1,2 @@
+<!doctype html><html lang="fa" dir="rtl" data-theme="estate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صفحه پیدا نشد</title><link rel="stylesheet" href="/estate/ui.css"></head>
+<body class="estate-site"><main class="wrap py-10"><section class="panel"><h1>۴۰۴ · این صفحه پیدا نشد</h1><p>ممکن است آگهی منقضی شده یا نشانی آن تغییر کرده باشد.</p><a class="button" href="/#listings">جستجوی املاک فعال</a></section></main></body></html>

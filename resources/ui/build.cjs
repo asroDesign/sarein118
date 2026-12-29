@@ -24,3 +24,7 @@ require('esbuild').buildSync({entryPoints:['discovery.js'],outfile:output+'disco
 require('esbuild').buildSync({entryPoints:['map.js'],outfile:output+'map.js',bundle:true,minify:true,legalComments:'inline'});
 require('esbuild').buildSync({entryPoints:['node_modules/leaflet/dist/leaflet.css'],outfile:output+'map.css',loader:{'.png':'dataurl'},minify:true});
 writeFileSync(output+'leaflet.LICENSE.txt',require('node:fs').readFileSync('node_modules/leaflet/LICENSE','utf8').replace(/\r/g,''));
+for(const name of ['pannellum.js','pannellum.css','COPYING']) {
+  const path='node_modules/pannellum/'+(name==='COPYING'?'':'build/')+name;
+  writeFileSync(output+(name==='COPYING'?'pannellum.LICENSE.txt':name),require('node:fs').readFileSync(path,'utf8').replace(/\r/g,'').replace(/[ \t]+$/gm,''));
+}

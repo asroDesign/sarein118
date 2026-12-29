@@ -29,13 +29,16 @@
                 <section class="panel"><h2><span class="step-number">۱</span> مشخصات اصلی</h2><div class="submission-fields">
                     <label class="span-all" for="listing-title">عنوان آگهی <span>*</span><input id="listing-title" name="title" maxlength="150" required value="{{ old('title') }}" placeholder="مثلاً آپارتمان ۱۱۰ متری دوخوابه با تراس"></label>
                     <label for="listing-category">دسته‌بندی ملک <span>*</span><select id="listing-category" name="category_id" required><option value="">انتخاب دسته‌بندی</option>@foreach($categories as $category)<option value="{{ $category->id }}" {{ old('category_id')==$category->id?'selected':'' }}>{{ $category->title }}</option>@endforeach</select></label>
-                    <label for="listing-type">نوع آگهی <span>*</span><select id="listing-type" name="type_id" required><option value="">انتخاب نوع آگهی</option>@foreach($types as $type)<option value="{{ $type->id }}" {{ old('type_id')==$type->id?'selected':'' }}>{{ $type->title }}{{ $type->is_planed && $type->amount ? ' — دارای هزینه ثبت' : '' }}</option>@endforeach</select></label>
+                    <label for="listing-type">نوع آگهی <span>*</span><select id="listing-type" name="type_id" required><option value="">انتخاب نوع آگهی</option>@foreach($types as $type)<option data-kind="{{ $type->market_kind }}" value="{{ $type->id }}" {{ old('type_id')==$type->id?'selected':'' }}>{{ $type->title }}{{ $type->is_planed && $type->amount ? ' — دارای هزینه ثبت' : '' }}</option>@endforeach</select></label>
                     <label class="span-all" for="listing-description">توضیحات ملک <span>*</span><textarea id="listing-description" name="description" required maxlength="5000" rows="8" placeholder="درباره نورگیری، نقشه، دسترسی و شرایط معامله بنویسید.">{{ old('description') }}</textarea><small data-description-error hidden>توضیحات ملک را وارد کنید.</small></label>
                 </div></section>
                 <section class="panel"><h2><span class="step-number">۲</span> موقعیت و قیمت</h2><div class="submission-fields">
                     <label for="listing-province">استان <span>*</span><select id="listing-province" name="province_id" required><option value="">انتخاب استان</option>@foreach($provinces as $province)<option value="{{ $province->id }}" {{ old('province_id')==$province->id?'selected':'' }}>{{ $province->title }}</option>@endforeach</select></label>
                     <label for="listing-city">شهر <span>*</span><select id="listing-city" name="city_id" required><option value="">انتخاب شهر</option>@foreach($cities as $city)<option value="{{ $city->id }}" data-province="{{ $city->province_id }}" {{ old('city_id')==$city->id?'selected':'' }}>{{ $city->title }}</option>@endforeach</select></label>
                     <label class="span-all" for="listing-address">محله و آدرس <span>*</span><input id="listing-address" name="address" maxlength="255" required value="{{ old('address') }}" placeholder="محله، خیابان اصلی و محدوده ملک"><small>این آدرس در صفحه آگهی نمایش داده می‌شود.</small></label>
+                    <label>نام محله<input name="district" maxlength="100" value="{{ old('district') }}"></label>
+                    <label data-deposit hidden>ودیعه / رهن (تومان)<input name="deposit_amount" inputmode="numeric" value="{{ old('deposit_amount') }}" placeholder="برای اجاره بدون ودیعه، صفر وارد کنید"></label>
+                    <label data-rent hidden>اجاره ماهانه (تومان)<input name="monthly_rent" inputmode="numeric" value="{{ old('monthly_rent') }}"></label>
                     <label for="listing-amount">قیمت پیشنهادی (تومان)<input id="listing-amount" name="amount" type="text" inputmode="numeric" value="{{ old('amount') }}" placeholder="مثلاً ۵۰۰۰۰۰۰۰۰۰"></label>
                     <label class="check" for="listing-agreement"><input id="listing-agreement" type="checkbox" name="agreement_amount" value="1" {{ old('agreement_amount')?'checked':'' }}>قیمت توافقی است</label>
                     <details class="span-all"><summary>مختصات روی نقشه (اختیاری)</summary><div class="submission-fields"><label for="listing-lat">عرض جغرافیایی<input id="listing-lat" name="lat" type="number" step="any" min="-90" max="90" value="{{ old('lat') }}"></label><label for="listing-lng">طول جغرافیایی<input id="listing-lng" name="lng" type="number" step="any" min="-180" max="180" value="{{ old('lng') }}"></label></div></details>
@@ -68,5 +71,5 @@
     @endguest
 </div>
 <script src="{{ asset('libs/tinymce/js/tinymce/tinymce.min.js') }}" defer></script>
-<script src="{{ asset('estate/submission.js') }}" defer></script>
+<script src="{{ asset('estate/submission.js') }}?v=2" defer></script>
 @endsection

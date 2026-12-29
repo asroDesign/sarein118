@@ -14,7 +14,7 @@ class EstateSubmissionRequest extends FormRequest
     protected function prepareForValidation()
     {
         $values=[];
-        foreach (['amount','area','rooms','floor','lat','lng'] as $field) {
+        foreach (['amount','monthly_rent','deposit_amount','area','rooms','floor','lat','lng'] as $field) {
             if ($this->filled($field) && is_scalar($this->input($field))) {
                 $values[$field]=strtr((string)$this->input($field),array_combine(preg_split('//u','۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',-1,PREG_SPLIT_NO_EMPTY),str_split('01234567890123456789')));
             }
@@ -70,7 +70,7 @@ class EstateSubmissionRequest extends FormRequest
         if ($this->is('api/*')) {
             $rules['amount'] = ['nullable','integer','min:0','max:999999999999999'];
         }
-        return $rules;
+        return array_replace($rules, \App\Support\HousingPrice::rules($this->input('type_id'),$this->boolean('agreement_amount')));
     }
 
     public function withValidator($validator)
@@ -117,6 +117,6 @@ class EstateSubmissionRequest extends FormRequest
 
     public function attributes()
     {
-        return ['title'=>'عنوان آگهی','description'=>'توضیحات','category_id'=>'دسته‌بندی','type_id'=>'نوع آگهی','province_id'=>'استان','city_id'=>'شهر','address'=>'آدرس','amount'=>'قیمت','area'=>'متراژ','rooms'=>'تعداد اتاق','floor'=>'طبقه','pic'=>'تصویر اصلی','gallery'=>'گالری'];
+        return ['title'=>'عنوان آگهی','description'=>'توضیحات','category_id'=>'دسته‌بندی','type_id'=>'نوع آگهی','province_id'=>'استان','city_id'=>'شهر','address'=>'آدرس','amount'=>'قیمت','monthly_rent'=>'اجاره ماهانه','district'=>'نام محله','deposit_amount'=>'ودیعه','area'=>'متراژ','rooms'=>'تعداد اتاق','floor'=>'طبقه','pic'=>'تصویر اصلی','gallery'=>'گالری'];
     }
 }

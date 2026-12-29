@@ -7,7 +7,7 @@
         @if($lead->listing_id)<a class="text-primary" href="/dashboard/ads/edit/{{ $lead->listing_id }}">آگهی شماره {{ $lead->listing_id }}</a>@endif
         <p class="whitespace-pre-wrap break-words">{{ $lead->requirements }}</p>
         <dl class="grid grid-cols-2 gap-3">
-        @foreach(['type'=>'نوع معامله','rooms'=>'اتاق','min_budget'=>'حداقل بودجه (تومان)','max_budget'=>'حداکثر بودجه (تومان)','min_area'=>'حداقل متراژ','max_area'=>'حداکثر متراژ'] as $key=>$label)
+        @foreach(['type'=>'نوع معامله','rooms'=>'اتاق','min_budget'=>'حداقل بودجه (تومان)','max_budget'=>'حداکثر بودجه (تومان)','max_deposit'=>'سقف ودیعه','max_rent'=>'سقف اجاره ماهانه','min_area'=>'حداقل متراژ','max_area'=>'حداکثر متراژ'] as $key=>$label)
             <div><dt class="text-slate-500">{{ $label }}</dt><dd>{{ is_numeric($lead->$key)?number_format($lead->$key):($lead->$key ?? '—') }}</dd></div>
         @endforeach
         </dl><p>امکانات: {{ $amenities ?: '—' }}</p>
@@ -24,11 +24,11 @@
         <label>یادداشت خصوصی<textarea name="note" maxlength="2000">{{ old('note') }}</textarea></label><button class="button">ذخیره پیگیری</button>
     </form>
 </div>
-<section class="panel"><h2>تطبیق هوشمند خریدار و ملک</h2><p>فقط املاک فروشی همین شهر و دسته بررسی می‌شوند. امتیاز بر اساس بودجه، متراژ، اتاق، محله، امکانات و کلیدواژه‌های توضیحات است. اطلاعات فرم بر متن اولویت دارد.</p>
+<section class="panel"><h2>تطبیق هوشمند مشتری و ملک</h2><p>فقط املاک متناسب با نوع درخواست، شهر و دسته بررسی می‌شوند. امتیاز بر اساس بودجه، متراژ، اتاق، محله، امکانات و کلیدواژه‌های توضیحات است. اطلاعات فرم بر متن اولویت دارد.</p>
     @forelse($matches as $match)
         @php($ad=$match['ad'])
         <div class="flex flex-wrap gap-3 items-center border-t pt-4"><b class="text-primary">{{ $match['score'] }}٪</b><a href="{{ route('advertisingShow',$ad->id) }}">{{ $ad->title }}</a>
-        <span>{{ $ad->agreement_amount || !$ad->amount?'توافقی':number_format($ad->amount).' تومان' }}</span>
+        <span>{{ \App\Support\HousingPrice::label($ad) }}</span>
         <small class="text-emerald-600">مطابق: {{ implode('، ',$match['matched']) }}</small>
         @if($match['missing'])<small>نامنطبق یا نامشخص: {{ implode('، ',$match['missing']) }}</small>@endif
         <a class="outline mr-auto" href="https://wa.me/98{{ substr($lead->mobile,1) }}?text={{ rawurlencode($ad->title.' '.route('advertisingShow',$ad->id)) }}" target="_blank" rel="noopener noreferrer">ارسال با واتساپ</a></div>
