@@ -28,7 +28,7 @@ class EstateSubmissionRequest extends FormRequest
             'title'=>['required','string','max:150'],
             'description'=>['required','string','max:5000'],
             'category_id'=>['required','integer',Rule::exists('categories','id')->where('status',1)->whereNull('deleted_at')],
-            'type_id'=>['required','integer',Rule::exists('types','id')->where('status',1)->whereNull('deleted_at')],
+            'type_id'=>['required','integer',Rule::in(\App\Models\Type::market()->pluck('id')->all())],
             'province_id'=>['required','integer',Rule::exists('provinces','id')->where('is_active',1)],
             'city_id'=>['required','integer',Rule::exists('cities','id')->where('province_id',$this->input('province_id'))],
             'address'=>['required','string','max:255'],

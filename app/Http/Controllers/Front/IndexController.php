@@ -35,7 +35,7 @@ class IndexController extends Controller
         $provinces=Province::orderBy('Title','ASC')->get();
         $province=Province::where('Url','like','%'.$city.'%')->first();
         abort_if(!$province,403,'امکان دسترسی وجود ندارد');
-        $types=Type::orderBy('id','DESC')->get();
+        $types=Type::market()->orderBy('id','DESC')->get();
         $ads=getAds($province->id)->paginate();
         $pagination=paginationLinks($ads);
         return Inertia::render('Site/Index',[
@@ -47,13 +47,14 @@ class IndexController extends Controller
     }
     public function show($id)
     {
-        $advertising=Advertising::with(['category','type','user','info','properties','gallery','province','bookmark'])->where(['id'=>$id,'status'=>1])
+        $advertising=Advertising::published()->with(['category','type','user','info','properties','gallery','province','bookmark'])->where(['id'=>$id,'status'=>1])
             ->where('exp_date','>=' , Carbon::now())->firstOrFail();
 //        $gallery=view('tools.gallery',['gallery'=>$advertising->getGallery(),'alt'=>$advertising->title])->render();
         $gallery=$advertising->getGallery();
         abort_if(!$advertising,404,' آگهی مورد نظر یافت نشد.');
-        $similar=getAds($advertising->province_id)->whereNotIn('id',[$id])->where('type_id',$advertising->type_id)
-            ->orWhere('category_id',$advertising->category_id);
+        $similar=getAds($advertising->province_id)->whereNotIn('id',[$id])->where(function ($q) use ($advertising) {
+                $q->where('type_id',$advertising->type_id)->orWhere('category_id',$advertising->category_id);
+            });
         $similar=$similar->where('id','!=',$advertising->id)
             ->limit(10)->get();
         DB::table('views')->insert([
@@ -68,7 +69,7 @@ class IndexController extends Controller
         $provinces=Province::orderBy('Title','ASC')->get();
         $province=collect($provinces)->where('Url',$city)->first();
         if (!$province) $province=collect($provinces)->where('Url','like','%'.ucfirst($city).'%')->first();
-        $types=Type::orderBy('title','ASC')->get();
+        $types=Type::market()->orderBy('title','ASC')->get();
         $ads=getAds($province ? $province->id : 27)->whereHas('category',function ($query) use($cat_url){
                 $query->where('url',$cat_url);
             })->paginate();
@@ -121,7 +122,7 @@ class IndexController extends Controller
     public function adsSubmit()
     {
         return Inertia::render('Site/AdsSubmit',[
-            'types'     => Type::orderBy('title','ASC')->get(),
+            'types'     => Type::market()->orderBy('title','ASC')->get(),
             'provinces' => Province::orderBy('title','ASC')->get(),
             'cities'    => City::orderBy('title','ASC')->get(),
         ]);
@@ -167,7 +168,7 @@ class IndexController extends Controller
             $email=$request->get('email');
             $product_id=$request->get('advertise_id');
             $user_name=(Auth::check() && !empty(Auth::user()->name)) ? Auth::user()->name :'کاربر ناشناس';
-            $product=Advertising::where('id',$product_id)->select(['id','title','image_url','url'])
+            $product=Advertising::published()->where('id',$product_id)->select(['id','title','image_url','url'])
                 ->first();
             if($product)
             {

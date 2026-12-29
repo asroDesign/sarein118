@@ -135,7 +135,7 @@ class UsersPanelController extends Controller
         $cities=City::select('province_id','id','title')->get();
         $data=Advertising::with(['gallery','info'])->firstWhere('id',$id);
         $category=Category::select('id','title','image_url')->orderBy('title','ASC','image_url')->get();
-        $type=Type::select('id','title')->orderBy('title','ASC')->get();
+        $type=Type::market()->select('id','title')->orderBy('title','ASC')->get();
         return Inertia::render('FrontDashboard/AdvertisingEdit',[
             'types'      => $type,
             'categories' => $category,

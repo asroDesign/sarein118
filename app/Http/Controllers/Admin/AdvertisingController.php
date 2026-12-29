@@ -58,7 +58,7 @@ class AdvertisingController extends Controller
         $province=Province::select('id','title')->orderBy('title','ASC')->get();
         $cities=City::select('province_id','id','title')->orderBy('title','ASC')->get();
         $category=Category::select('id','title','image_url')->orderBy('title','ASC')->get();
-        $type=Type::select('id','title')->orderBy('title','ASC')->get();
+        $type=Type::market()->select('id','title')->orderBy('title','ASC')->get();
         return Inertia::render('Dashboard/Advertising/Create',[
             'types'      => $type,
             'categories' => $category,
@@ -173,7 +173,7 @@ class AdvertisingController extends Controller
         }
         $data->extraData = (object)$extra;
         $category=Category::select('id','title','image_url')->orderBy('title','ASC')->get();
-        $type=Type::select('id','title')->orderBy('title','ASC')->get();
+        $type=Type::market()->select('id','title')->orderBy('title','ASC')->get();
         return Inertia::render('Dashboard/Advertising/Edit',[
             'types'      => $type,
             'categories' => $category,

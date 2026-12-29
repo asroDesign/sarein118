@@ -95,7 +95,7 @@
                     <div class="mt-2 grid md:grid-cols-6 gap-6 ">
                         <div class="my-2 col-3 sm:col-span-3">
                             <label>
-                                برای مثال: اجاره
+                                برای مثال: فروش
                             </label>
                             <input type="text"
                                    v-model="typeForm.title"

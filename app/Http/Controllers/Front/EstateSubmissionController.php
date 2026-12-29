@@ -23,7 +23,7 @@ class EstateSubmissionController extends Controller
         return view('estate.submit',[
             'seo'=>$seo,
             'categories'=>Category::where('status',1)->orderBy('title')->get(),
-            'types'=>Type::where('status',1)->orderBy('title')->get(),
+            'types'=>Type::market()->orderBy('title')->get(),
             'provinces'=>Province::where('is_active',1)->orderBy('title')->get(),
             'cities'=>City::orderBy('title')->get(),
             'properties'=>Property::where('status',1)->orderBy('title')->get(),

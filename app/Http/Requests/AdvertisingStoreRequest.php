@@ -33,7 +33,7 @@ class AdvertisingStoreRequest extends FormRequest
 //            'is_request'     => ['required',Rule::in([true,false])],
 //            'show_info'      => ['required',Rule::in([true,false])],
             'address'        => ['required','string','max:255'],
-            'type_id'        => ['required','exists:types,id'],
+            'type_id'        => ['required','integer',Rule::in(\App\Models\Type::market()->pluck('id')->all())],
             'category_id'    => ['required','exists:categories,id'],
             'property_id.*'  => ['required','exists:properties,id'],
             'pic' => ['nullable','image','mimes:jpeg,png,bmp,jpg,webp','max:2048'],

@@ -213,7 +213,7 @@ class EstateCrmController extends EstatePanelController
         $counts = (clone $leads)->selectRaw('stage,COUNT(*) as total')->groupBy('stage')->pluck('total','stage');
         $team = (clone $leads)->selectRaw("advisor_id, COUNT(*) as total, SUM(CASE WHEN stage='won' THEN 1 ELSE 0 END) as wins, SUM(commission) as fees")->groupBy('advisor_id')->get();
         $reports = DB::table('listing_reports')->whereNull('resolved_at')->latest('id')->paginate(15)->withQueryString();
-        $categories = Advertising::where('advertisings.status',1)->where('advertisings.exp_date','>=',now())->join('categories','categories.id','=','advertisings.category_id')
+        $categories = Advertising::published()->join('categories','categories.id','=','advertisings.category_id')
             ->selectRaw('categories.title, COUNT(*) as total')->groupBy('categories.title')->pluck('total','title');
         return $this->render($request,'insights',compact('days','heat','from','to','counts','team','reports','categories')+[
             'title'=>'تحلیل و گزارش‌ها','advisors'=>$this->advisors()->keyBy('id'),'stages'=>self::STAGES,

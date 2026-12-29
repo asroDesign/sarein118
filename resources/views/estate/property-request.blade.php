@@ -35,13 +35,10 @@
                     </select>
                 </label>
                 <details class="span-all">
-                    <summary class="cursor-pointer text-primary">بودجه، متراژ و امکانات برای تطبیق دقیق‌تر (اختیاری)</summary>
+                    <summary class="cursor-pointer text-primary">بودجه، متراژ و امکانات برای تطبیق هوشمند خرید (اختیاری)</summary>
                     <div class="grid sm:grid-cols-2 gap-4 mt-4">
                         <label>نام و نام خانوادگی<input name="name" maxlength="100" autocomplete="name" value="{{ old('name') }}"></label>
                         <label>محله<input name="district" maxlength="100" value="{{ old('district') }}"></label>
-                        <label>نوع معامله<select name="type_id"><option value="">فرقی ندارد</option>
-                        @foreach($types as $type)<option value="{{ $type->id }}" {{ old('type_id') == $type->id ? 'selected':'' }}>{{ $type->title }}</option>@endforeach
-                        </select></label>
                         @foreach(['rooms'=>'تعداد اتاق','min_budget'=>'حداقل بودجه (تومان)','max_budget'=>'حداکثر بودجه (تومان)','min_area'=>'حداقل متراژ','max_area'=>'حداکثر متراژ'] as $key=>$title)
                             <label>{{ $title }}<input name="{{ $key }}" inputmode="numeric" dir="ltr" value="{{ old($key) }}"></label>
                         @endforeach

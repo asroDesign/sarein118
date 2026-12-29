@@ -117,7 +117,7 @@
                                 </template>
                             </jet-dropdown>
                         </div>
-                        <CalculatorModal />
+                        <a href="/valuation" class="text-primary">تخمین قیمت ملک</a>
                         <div>
                             <button v-on:click="startRegisterAdvertising()" class="text-white transition duration-500 ease-in-out bg-yellow-300 rounded-full px-4 p-1 shadow-lg hover:shadow-xl hover:bg-yellow-400">ثبت آگهی</button>
                         </div>
@@ -220,10 +220,9 @@ import JetInputError from '@/Jetstream/InputError';
 import JetDropdown from '@/Jetstream/Dropdown'
 import JetDropdownLink from '@/Jetstream/DropdownLink'
 import myMixin from "../../myMixin";
-import CalculatorModal from "./CalculatorModal";
 export default {
     name: "Header",
-    components: {CalculatorModal, Label, Input, Button,Link,JetInputError,JetDropdown,JetDropdownLink},
+    components: {Label, Input, Button,Link,JetInputError,JetDropdown,JetDropdownLink},
     mixins:[myMixin],
     props:{
         navigation_show: {Boolean,default:false},

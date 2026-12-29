@@ -33,7 +33,7 @@ class PossibilitiesController extends Controller
     }
     public function getTypes(Request $request)
     {
-        return response()->json(Type::orderBy('title','ASC')->paginate());
+        return response()->json(Type::market()->orderBy('title','ASC')->paginate());
     }
     public function getCategries()
     {

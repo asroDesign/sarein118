@@ -36,7 +36,7 @@ class EstatePanelController extends Controller
     public function index(Request $request)
     {
         $admin=$this->admin($request);$base=$this->ads($admin);
-        $stats=['all'=>(clone $base)->count(),'active'=>(clone $base)->where('status',1)->where('exp_date','>=',now())->count(),'pending'=>(clone $base)->where('status',0)->count(),'fourth'=>$admin?User::count():DB::table('ads_book_marks')->where('user_id',auth()->id())->count()];
+        $stats=['all'=>(clone $base)->count(),'active'=>(clone $base)->published()->count(),'pending'=>(clone $base)->where('status',0)->count(),'fourth'=>$admin?User::count():DB::table('ads_book_marks')->where('user_id',auth()->id())->count()];
         if ($admin) {
             $stats['due'] = DB::table('property_requests')->where('follow_at','<=',now())->count();
             $stats['visits'] = DB::table('estate_visits')->where('state','pending')->count();
@@ -85,7 +85,7 @@ class EstatePanelController extends Controller
         $request->validate(['q'=>'nullable|string|max:120','state'=>['nullable',Rule::in(['active','pending','expired','expiring','paused','featured','certified'])]]);
         $query=$this->ads($admin)->with(['category','province','type']);
         if($request->filled('q'))$query->where(function($q)use($request){$q->where('title','like','%'.$request->q.'%')->orWhere('description','like','%'.$request->q.'%');});
-        if($request->state==='active')$query->where('status',1)->where('exp_date','>=',now());
+        if($request->state==='active')$query->published();
         if($request->state==='pending')$query->where('status',0);
         if($request->state==='paused')$query->where('status',2);
         if($request->state==='featured')$query->where('is_vip',1);
@@ -131,6 +131,7 @@ class EstatePanelController extends Controller
         abort_unless($this->admin($request),403);
         $data=$request->validate(['status'=>['required',Rule::in([0,1,2])]]);
         $ad=Advertising::findOrFail($id);
+        if((int)$data['status']===1 && !\App\Models\Type::market()->whereKey($ad->type_id)->exists())return back()->withErrors(['status'=>'فقط آگهی خرید و فروش قابل انتشار است.']);
         if((int)$data['status']===1 && ($ad->extraData->payment_required??false))return back()->withErrors(['status'=>'هزینه این آگهی هنوز تعیین تکلیف نشده است؛ پیش از انتشار باید تسویه بررسی شود.']);
         if((int)$data['status']===1 && \Carbon\Carbon::parse($ad->exp_date)->isPast())return back()->withErrors(['status'=>'مهلت نمایش این آگهی به پایان رسیده است.']);
         $ad->update(['status'=>(int)$data['status']]);

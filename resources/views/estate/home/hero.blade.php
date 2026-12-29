@@ -20,6 +20,7 @@
                     مشاهده آگهی‌های املاک
                 </a>
                 <a class="s118-btn s118-btn-outline" href="#property-request">ثبت درخواست ملک</a>
+                <a href="/valuation" class="s118-btn s118-btn-outline">تخمین هوشمند قیمت</a>
                 <a href="/ads/submit" class="s118-btn s118-btn-outline">
                     ثبت رایگان آگهی ملک
                 </a>

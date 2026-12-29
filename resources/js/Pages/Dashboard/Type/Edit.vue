@@ -100,7 +100,7 @@
                                    class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 mt-1 block w-full sm:text-sm border-gray-300 rounded-md border">
                             <jet-input-error v-if="$page.props.errorBags.categoryForm"
                                              :message="$page.props.errorBags.categoryForm['title']" class="mt-2"/>
-                            <span>برای مثال: اجاره</span>
+                            <span>برای مثال: فروش</span>
                         </div>
                         <div class="m-3 col-3 sm:col-span-3">
                             <label>آیا این نوع آگهی دارای هزینه است:</label>

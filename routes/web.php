@@ -184,6 +184,7 @@ Route::namespace('App\Http\Controllers\Front')->group(function (){
     Route::post('estate/event','EstateInteractionController@event')->middleware('throttle:60,1,estate-event');
     Route::get('estate-hints','EstateInteractionController@hints')->middleware('throttle:90,1,estate-hints');
     Route::get('compare','EstateInteractionController@compare');
+    Route::match(['get','post'],'valuation','EstateController@valuation')->middleware('throttle:30,1,valuation');
     Route::get('property-tools','EstateInteractionController@tools');
     Route::get('advertising/{id}','EstateController@show')->name('advertisingShow');
     Route::post('share_ads','IndexController@share_product')->name('advertisingShare');

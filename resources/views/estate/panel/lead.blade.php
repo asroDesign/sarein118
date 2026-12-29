@@ -24,11 +24,12 @@
         <label>یادداشت خصوصی<textarea name="note" maxlength="2000">{{ old('note') }}</textarea></label><button class="button">ذخیره پیگیری</button>
     </form>
 </div>
-<section class="panel"><h2>املاک پیشنهادی</h2><p>فقط آگهی‌های فعال همان شهر و دسته. درصد تطابق براساس شهر، دسته و معیارهای انتخاب‌شده است؛ توضیحات آزاد امتیاز ندارند.</p>
+<section class="panel"><h2>تطبیق هوشمند خریدار و ملک</h2><p>فقط املاک فروشی همین شهر و دسته بررسی می‌شوند. امتیاز بر اساس بودجه، متراژ، اتاق، محله، امکانات و کلیدواژه‌های توضیحات است. اطلاعات فرم بر متن اولویت دارد.</p>
     @forelse($matches as $match)
         @php($ad=$match['ad'])
         <div class="flex flex-wrap gap-3 items-center border-t pt-4"><b class="text-primary">{{ $match['score'] }}٪</b><a href="{{ route('advertisingShow',$ad->id) }}">{{ $ad->title }}</a>
         <span>{{ $ad->agreement_amount || !$ad->amount?'توافقی':number_format($ad->amount).' تومان' }}</span>
+        <small class="text-emerald-600">مطابق: {{ implode('، ',$match['matched']) }}</small>
         @if($match['missing'])<small>نامنطبق یا نامشخص: {{ implode('، ',$match['missing']) }}</small>@endif
         <a class="outline mr-auto" href="https://wa.me/98{{ substr($lead->mobile,1) }}?text={{ rawurlencode($ad->title.' '.route('advertisingShow',$ad->id)) }}" target="_blank" rel="noopener noreferrer">ارسال با واتساپ</a></div>
     @empty<p>هنوز آگهی فعالی در این شهر و دسته نیست.</p>@endforelse

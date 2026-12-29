@@ -38,11 +38,11 @@ class EstateController extends Controller {
             ? self::published()->where('is_vip', 1)->with(['category','province','type'])->latest('updated_at')->get()
             : collect();
         $cities = City::whereNotNull('title')->where('title','!=','')->orderBy('title')->get(['id','title']);
-        return view('estate.index',['blocks'=>$blocks,'amenities'=>\App\Models\Property::where('status',1)->orderBy('title')->get(['id','title']),'featured'=>$featured,'cities'=>$cities,'ads'=>$ads,'seo'=>$seo,'provinces'=>Province::orderBy('title')->get(),'categories'=>Category::where('status',1)->get(),'types'=>Type::where('status',1)->get(),'total'=>self::published()->count()]);
+        return view('estate.index',['blocks'=>$blocks,'amenities'=>\App\Models\Property::where('status',1)->orderBy('title')->get(['id','title']),'featured'=>$featured,'cities'=>$cities,'ads'=>$ads,'seo'=>$seo,'provinces'=>Province::orderBy('title')->get(),'categories'=>Category::where('status',1)->get(),'types'=>Type::market()->get(),'total'=>self::published()->count()]);
     }
     public function requestProperty(Request $request)
     {
-        $input = $request->only('mobile','city_id','category_id','requirements','name','district','type_id',
+        $input = $request->only('mobile','city_id','category_id','requirements','name','district',
             'min_budget','max_budget','min_area','max_area','rooms','amenities');
         foreach (['min_budget','max_budget','min_area','max_area','rooms'] as $key) {
             if (is_string($input[$key] ?? null)) $input[$key] = convertNumbers($input[$key], false);
@@ -52,7 +52,6 @@ class EstateController extends Controller {
         }
         $validator = Validator::make($input, [
             'name'=>'nullable|string|max:100', 'district'=>'nullable|string|max:100',
-            'type_id'=>['nullable','integer',Rule::exists('types','id')->where('status',1)->whereNull('deleted_at')],
             'min_budget'=>'nullable|integer|min:0|max:999999999999999',
             'max_budget'=>'nullable|integer|min:1|max:999999999999999'.($request->filled('min_budget')?'|gte:min_budget':''),
             'min_area'=>'nullable|integer|min:1|max:10000000',
@@ -75,9 +74,38 @@ class EstateController extends Controller {
             return redirect($target)->withErrors($validator, 'propertyRequest')->withInput(array_filter($input, 'is_scalar'));
         }
         $data = $validator->validated();
+        $data['type_id'] = Type::market()->where('title','خرید')->value('id');
         $data['amenities'] = json_encode(array_values($data['amenities'] ?? []));
         DB::table('property_requests')->insert($data + ['created_at'=>now(),'updated_at'=>now()]);
         return redirect($target)->with('property_requested', true);
+    }
+
+    public function valuation(Request $request)
+    {
+        $values = [];
+        $valuation = null;
+        if ($request->isMethod('post')) {
+            $input = $request->only('city_id','category_id','area','rooms','floor','amount','lat','lng');
+            foreach ($input as $key=>$value) {
+                if (is_string($value)) $input[$key] = str_replace(['٬',',','٫'],['','','.'],convertNumbers($value,false));
+            }
+            $values = Validator::make($input,[
+                'city_id'=>'required|integer|exists:cities,id',
+                'category_id'=>['required','integer',Rule::exists('categories','id')->where('status',1)->whereNull('deleted_at')],
+                'area'=>'required|numeric|min:1|max:10000000', 'rooms'=>'nullable|integer|min:0|max:100',
+                'floor'=>'nullable|integer|min:-10|max:200','amount'=>'nullable|integer|min:1|max:999999999999999',
+                'lat'=>'nullable|required_with:lng|numeric|between:24,40','lng'=>'nullable|required_with:lat|numeric|between:44,64',
+            ])->validate();
+            $valuation = \App\Support\PropertyValuation::estimate($values);
+        }
+        $seo = EstateSeo::make();
+        $seo['schema']['name'] = $seo['title'] = 'تخمین هوشمند قیمت فروش ملک | '.$seo['brand'];
+        $seo['schema']['description'] = $seo['description'] = 'مقایسه قیمت هر متر مربع با املاک مشابه شهر و محدوده ملک.';
+        $seo['noindex'] = $valuation !== null;
+        return view('estate.valuation',compact('seo','values','valuation')+[
+            'cities'=>City::whereNotNull('title')->orderBy('title')->get(['id','title']),
+            'categories'=>Category::where('status',1)->orderBy('title')->get(),
+        ]);
     }
 
     public function show(Request $request,$id) {
@@ -89,7 +117,8 @@ class EstateController extends Controller {
             ->orderBy('starts_at')->limit(100)->get();
         $history = DB::table('listing_prices')->where('listing_id',$id)->latest('id')->limit(30)->get();
         $area = \App\Support\ListingMatch::number($ad,'area');
-        return view('estate.show',compact('slots','history','area')+['ad'=>$ad,'similar'=>$similar,'seo'=>EstateSeo::make($ad)]);
+        $valuation = \App\Support\PropertyValuation::forListing($ad);
+        return view('estate.show',compact('slots','history','area','valuation')+['ad'=>$ad,'similar'=>$similar,'seo'=>EstateSeo::make($ad)]);
     }
     public function page(Request $request) {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
@@ -117,7 +146,7 @@ class EstateController extends Controller {
         $categories = BlogCategory::whereHas('blogs', function ($q) { $q->published(); })->orderBy('title')->get(['id','title']);
         $seo = EstateSeo::make();
         $seo['title'] = 'مجله املاک | '.$seo['brand'];
-        $seo['description'] = 'مقاله‌ها و راهنمای خرید، فروش و اجاره ملک در سرعین';
+        $seo['description'] = 'مقاله‌ها و راهنمای خرید و فروش ملک در سرعین';
         $seo['schema'] = array_merge($seo['schema'], ['@type'=>'CollectionPage', 'name'=>$seo['title'], 'description'=>$seo['description']]);
         return view('estate.magazine',compact('blogs','categories','seo'));
     }

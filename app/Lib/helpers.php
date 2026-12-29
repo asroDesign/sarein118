@@ -269,9 +269,7 @@ function getIpInfo($req)
     return $json;
 }
 function getAds($province_id=null){
-    $ads=Advertising::with(['category','type','properties'])
-        ->where('exp_date','>=',Carbon::now())
-        ->where(['status'=>1]);
+    $ads=Advertising::published()->with(['category','type','properties']);
     if ($province_id){
         $ads=$ads->where('province_id',$province_id);
     }

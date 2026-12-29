@@ -313,3 +313,6 @@ html { @apply scroll-pt-24; }
 [data-theme=estate-night] .estate-site :is(.badge,.skip,.leaflet-popup) { @apply text-slate-800; }
 [data-theme=estate-night] .estate-site .notice.form-errors { @apply text-error; }
 @media print { .estate-site .mobile-dock { display:none; } }
+.estate-site .valuation { @apply border-t-4 border-solid border-primary; }
+.estate-site .valuation a[href^="http"] { @apply break-words hover:text-primary; }
+.estate-site .valuation small { @apply leading-6; }

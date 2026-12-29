@@ -11,9 +11,11 @@
     @if($ad->tour_url)<a href="{{ $ad->tour_url }}" target="_blank" rel="noopener noreferrer" class="outline">مشاهده تور ۳۶۰ درجه</a>@endif
 </section>
 @endif
-<div class="panel"><h2>درباره این ملک</h2><div class="description">{!! \App\Support\RichText::sanitize($ad->description) !!}</div></div><div class="panel"><h2>مشخصات و امکانات</h2><dl class="facts"><div><dt>دسته‌بندی</dt><dd>{{ optional($ad->category)->title }}</dd></div><div><dt>موقعیت</dt><dd>{{ optional($ad->province)->title }}</dd></div>@foreach($ad->info as $info)<div><dt>{{ $info->name }}</dt><dd>{{ $info->value }}</dd></div>@endforeach</dl></div>@include('estate.inquiry')
+<div class="panel"><h2>درباره این ملک</h2><div class="description">{!! \App\Support\RichText::sanitize($ad->description) !!}</div></div><div class="panel"><h2>مشخصات و امکانات</h2><dl class="facts"><div><dt>دسته‌بندی</dt><dd>{{ optional($ad->category)->title }}</dd></div><div><dt>موقعیت</dt><dd>{{ optional($ad->province)->title }}</dd></div>@foreach($ad->info as $info)<div><dt>{{ $info->name }}</dt><dd>{{ $info->value }}</dd></div>@endforeach</dl></div>@include('estate.valuation-result')
+@include('estate.inquiry')
 @include('estate.listing-extras')
 <div class="panel"><h2>موقعیت ملک</h2><p>{{ $ad->address }}</p>@if(is_numeric($ad->lat) && is_numeric($ad->lng))<a class="text-link" href="https://www.openstreetmap.org/?mlat={{ round($ad->lat,2) }}&mlon={{ round($ad->lng,2) }}#map=16/{{ round($ad->lat,2) }}/{{ round($ad->lng,2) }}" target="_blank" rel="noopener noreferrer">مشاهده محدوده تقریبی روی نقشه <svg class="p-icon" aria-hidden="true"><use href="/estate/solar.svg#i-arrow"/></svg></a>@endif</div></div><aside><div class="panel contact-card"><span class="overline">قیمت پیشنهادی</span><h2>{{ $ad->agreement_amount || !$ad->amount ? 'توافقی' : number_format($ad->amount) }} @if($ad->amount && !$ad->agreement_amount)<small>تومان</small>@endif</h2>@if($area && $ad->amount && !$ad->agreement_amount)<p>هر متر مربع: <b>{{ number_format($ad->amount/$area) }} تومان</b></p>@endif
+<a class="text-link" href="#estimate">مقایسه با املاک مشابه</a>
 <a class="outline" href="#inquiry">درخواست بازدید یا تماس</a>
 <button class="text-primary" type="button" data-compare="{{ $ad->id }}">افزودن به مقایسه</button>
 <a class="text-primary" data-comparison hidden>مقایسه</a>

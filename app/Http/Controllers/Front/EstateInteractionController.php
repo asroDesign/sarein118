@@ -80,7 +80,7 @@ class EstateInteractionController extends Controller
         $seo = EstateSeo::make();
         $seo['title'] = 'ماشین حساب املاک | '.$seo['brand'];
         $seo['schema']['name'] = $seo['title'];
-        $seo['description'] = $seo['schema']['description'] = 'محاسبه اقساط وام، تبدیل رهن و اجاره، قیمت هر متر، هزینه ساخت و توان خرید ملک.';
+        $seo['description'] = $seo['schema']['description'] = 'محاسبه اقساط وام، قیمت هر متر، هزینه ساخت و توان خرید ملک.';
         $seo['canonical'] = url('/property-tools');
         return view('estate.tools',compact('seo'));
     }

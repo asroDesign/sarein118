@@ -98,15 +98,11 @@ if (badge) {
     badge.innerHTML=code.createSvgTag(3,12);
 }
 const calculators={
-    rent:(deposit,rent,next,rate)=>rent+(deposit-next)*rate/100,
-    deposit:(deposit,rent,next,rate)=>deposit+(rent-next)*100/rate,
     loan:(amount,rate,n)=>Number.isInteger(n) && n>0 ? (rate?amount*rate/1200/(1-(1+rate/1200)**-n):amount/n) : NaN,
     fee:(value,rate,tax)=>value*rate/100*(1+tax/100),
     meter:(amount,size)=>amount/size,
-    yield:(amount,rent,cost)=>(12*rent-cost)*100/amount,
     build:(area,price,fixed)=>area*price+fixed,
     power:(cash,loan,cost)=>cash+loan-cost,
-    buy:(price,deposit,rent,rate,cost)=>12*rent+(deposit-price)*rate/100-cost
 };
 document.querySelectorAll('[data-calc]').forEach(form=>{
     const output=form.querySelector('output');
@@ -115,8 +111,8 @@ document.querySelectorAll('[data-calc]').forEach(form=>{
     form.onsubmit=e=>{
         e.preventDefault();
         const result=calculators[key](...Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber));
-        output.value=Number.isFinite(result) && (result>=0 || ['yield','buy'].includes(key))
-            ? result.toLocaleString('fa-IR',{maximumFractionDigits:key==='yield'?2:0})+(key==='yield'?'٪':' تومان')
+        output.value=Number.isFinite(result) && result>=0
+            ? result.toLocaleString('fa-IR',{maximumFractionDigits:0})+' تومان'
             : 'مقادیر ورودی را بررسی کنید';
     };
 });

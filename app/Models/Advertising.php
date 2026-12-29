@@ -26,7 +26,15 @@ class Advertising extends Model
     ];
     public function scopePublished($query)
     {
-        return $query->where('status', 1)->where('exp_date', '>=', now());
+        return $query->where('advertisings.status', 1)->where('advertisings.exp_date', '>=', now())
+            ->whereIn('advertisings.type_id',Type::market()->select('id'));
+    }
+
+    public function scopeSaleOffers($query)
+    {
+        return $query->where('advertisings.status',1)->where('advertisings.exp_date','>=',now())
+            ->whereIn('advertisings.type_id',Type::market(true)->select('id'))
+            ->where('is_request',0)->where('url','not like','estate-demo-%');
     }
 
     public static function getDate($request)
