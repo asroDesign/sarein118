@@ -25,6 +25,15 @@
         </a>
     @endforeach
 </div>
+@if($admin)
+    <section class="panel lead-summary">
+        <div><h2>درخواست‌های ملک</h2><small>ثبت‌شده از صفحه اصلی</small></div>
+        <div>کل درخواست‌ها <b>{{ number_format($stats['requests']->total) }}</b></div>
+        <div>۷ روز اخیر <b>{{ number_format($stats['requests']->weekly) }}</b></div>
+        <a href="{{ route('dashboard.requests.index',['state'=>'pending']) }}">در انتظار تماس <b>{{ number_format($stats['requests']->pending) }}</b></a>
+        <a class="button" href="{{ route('dashboard.requests.index') }}">مشاهده و تماس</a>
+    </section>
+@endif
 <div class="dashboard-columns">
     <section class="panel">
         <div class="panel-section-title"><h2>روند ثبت آگهی</h2>

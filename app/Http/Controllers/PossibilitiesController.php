@@ -45,7 +45,7 @@ class PossibilitiesController extends Controller
     }
     public function get_a_ads(Request $request)
     {
-        $ads=Advertising::with(['type','category','info','gallery','province','city'])->where('id',$request['ads_id'])->first();
+        $ads=Advertising::published()->with(['type','category','info','gallery','province','city'])->where('id',$request['ads_id'])->firstOrFail();
         return response()->json($ads);
     }
 }

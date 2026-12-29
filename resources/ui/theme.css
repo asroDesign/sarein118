@@ -187,7 +187,12 @@ html { @apply scroll-pt-24; }
 .estate-site .brand-mark { @apply grid place-items-center w-9 h-9 md:w-12 md:h-12 rounded-box; }
 .estate-site .nav-actions .button { @apply max-sm:px-2 max-sm:text-xs; }
 .estate-site .nav-actions .p-icon { @apply max-sm:hidden; }
-.estate-site footer { @apply text-slate-200 py-10; }
+.estate-site footer { @apply text-slate-200 pt-10 pb-[calc(6rem+env(safe-area-inset-bottom))]; }
+.estate-site .floating-call {
+    @apply ui-btn fixed left-4 sm:left-6 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40
+        h-12 px-5 gap-2 rounded-full border-0 bg-blue-600 text-white text-base font-bold tracking-wide
+        shadow-lg shadow-blue-900/25 hover:bg-blue-700 focus-visible:outline-blue-600;
+}
 .footer-grid { @apply grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-6; }
 .footer-grid>div { @apply grid gap-2 content-start first:max-md:col-span-full; }
 .footer-grid :is(strong,.brand) { @apply text-white; }
@@ -256,3 +261,24 @@ html { @apply scroll-pt-24; }
 .review-grid>div { @apply rounded-box p-4 bg-base-200 min-w-0 break-words; }
 .review-grid dt,.review-heading span { @apply text-slate-500 text-xs; }
 .review-description { @apply col-span-full; }
+
+/* Property discovery and moderation */
+.estate-site .request-box { @apply grid lg:grid-cols-[1fr_1.6fr] gap-6 md:gap-10 p-6 md:p-9 items-center space-y-0; }
+.request-box p { @apply leading-8 text-slate-600; }
+.estate-site .request-box .form-errors p { @apply text-error text-xs; }
+#featured-track { @apply flex gap-5 pb-4 overflow-x-auto snap-x snap-mandatory; }
+#featured-track .property-card { @apply shrink-0 snap-start w-[88%] sm:w-[calc(50%-0.625rem)] lg:w-[calc((100%-2.5rem)/3)]; }
+.slide-button { @apply ui-btn ui-btn-circle bg-white shadow-sheet text-primary hover:bg-primary hover:text-white disabled:opacity-40; }
+.property-card.highlighted { @apply border border-amber-300; }
+.certified,.featured-tag { @apply inline-flex items-center gap-1 rounded-md text-xs font-medium px-2 py-1 bg-emerald-50 text-emerald-700; }
+.featured-tag { @apply bg-amber-50 text-amber-800; }
+:is(.estate-site,.estate-panel) .certified .p-icon { @apply h-4 w-4; }
+.estate-panel .lead-summary { @apply grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 items-center text-slate-500 text-sm; }
+.lead-summary b { @apply block text-xl text-neutral; }
+.lead-summary a:not(.button) b { @apply text-primary; }
+.listing-actions { @apply mb-2; }
+.listing-actions summary { @apply bg-primary/10 text-primary rounded-btn py-2 px-3 text-xs font-bold; }
+.listing-actions button { @apply block w-full text-right text-xs font-medium p-2 rounded-btn hover:bg-base-200; }
+.listing-actions .p-icon { @apply h-4 w-4; }
+.estate-panel .listing-cell strong { @apply block max-w-[16rem] whitespace-normal break-words; }
+.estate-panel .estate-table .certified,.estate-panel .estate-table .featured-tag { @apply mt-1; }

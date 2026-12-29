@@ -175,6 +175,8 @@ Route::namespace('App\Http\Controllers\Front')->group(function (){
         Route::post('introduction-add-mobile',[EstateCommerceController::class,'refer'])->name('addMobileForMarketing');
     });
     Route::get('','EstateController@index')->name('main');
+    Route::post('property-requests','EstateController@requestProperty')
+        ->middleware('throttle:5,10')->name('estate.requests.store');
     Route::get('location/{city}','EstateController@index')->name('user_location_main_page');
     Route::get('location/{city}/{cat_url}','EstateController@index')->name('categoryPage');
     Route::get('advertising/{id}','EstateController@show')->name('advertisingShow');
@@ -244,10 +246,13 @@ Route::get('/login', [\App\Http\Controllers\Front\EstateController::class,'page'
 Route::middleware(['auth:sanctum','verified'])->group(function () {
     $panel = \App\Http\Controllers\Front\EstatePanelController::class;
     Route::get('/dashboard', [$panel,'index'])->name('dashboard.main');
+    Route::get('/dashboard/property-requests', [$panel,'propertyRequests'])->name('dashboard.requests.index');
+    Route::patch('/dashboard/property-requests/{id}', [$panel,'contacted'])->whereNumber('id')->name('dashboard.requests.contacted');
+    Route::patch('/dashboard/estate-listing/{id}/label', [$panel,'label'])->whereNumber('id')->name('dashboard.ads.label');
     Route::get('/dashboard/ads', [$panel,'listings'])->name('dashboard.ads.list');
     Route::get('/dashboard/ads/edit/{id}', [$panel,'edit'])->name('dashboard.ads.view');
     Route::put('/dashboard/estate-listing/{id}', [$panel,'update']);
-    Route::put('/dashboard/estate-listing/{id}/status', [$panel,'status']);
+    Route::put('/dashboard/estate-listing/{id}/status', [$panel,'status'])->name('dashboard.ads.status');
     Route::get('/dashboard/users', [$panel,'users'])->name('dashboard.users.list');
     Route::get('/dashboard/tickets', [$panel,'tickets'])->name('dashboard.tickets.list');
     Route::get('/dashboard/tickets/{id}/edit', [$panel,'ticket'])->name('dashboard.tickets.show');

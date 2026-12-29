@@ -23,6 +23,7 @@
                 <a href="#listings" class="s118-btn s118-btn-primary">
                     مشاهده آگهی‌های املاک
                 </a>
+                <a class="s118-btn s118-btn-outline" href="#property-request">ثبت درخواست ملک</a>
                 <a href="/ads/submit" class="s118-btn s118-btn-outline">
                     ثبت رایگان آگهی ملک
                 </a>
@@ -59,6 +60,10 @@
         </div>
     </div>
 </section>
+
+@if($featured->isNotEmpty())
+    @include('estate.featured')
+@endif
 
 {{-- SEARCH --}}
 <section class="s118-search-section">
@@ -235,6 +240,8 @@
     @include('estate.pagination', ['paginator' => $ads])
 
 </section>
+
+@include('estate.property-request')
 
 {{-- SEO CONTENT --}}
 <section class="s118-seo-content">

@@ -55,6 +55,7 @@ class AdvertisingStoreRequest extends FormRequest
             'show_info' => ['nullable','boolean'],
             'instantaneous' => ['nullable','boolean'],
             'request_consultant' => ['nullable','boolean'],
+            'is_certified' => ['sometimes','boolean'],
             'is_vip' => ['nullable','boolean'],
             'is_request' => ['nullable','boolean'],
             'lat' => ['nullable','numeric','between:-90,90'],

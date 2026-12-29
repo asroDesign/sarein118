@@ -37,6 +37,12 @@ class EstatePanelController extends Controller
     {
         $admin=$this->admin($request);$base=$this->ads($admin);
         $stats=['all'=>(clone $base)->count(),'active'=>(clone $base)->where('status',1)->where('exp_date','>=',now())->count(),'pending'=>(clone $base)->where('status',0)->count(),'fourth'=>$admin?User::count():DB::table('ads_book_marks')->where('user_id',auth()->id())->count()];
+        if ($admin) {
+            $stats['requests'] = DB::table('property_requests')->selectRaw(
+                'COUNT(*) as total, COUNT(*) - COUNT(contacted_at) as pending, COUNT(CASE WHEN created_at >= ? THEN 1 END) as weekly',
+                [today()->subDays(6)]
+            )->first();
+        }
         $ads=(clone $base)->with(['category','province','type'])->latest()->limit(5)->get();
         $messages=DB::table('messages')->where('user_id',auth()->id())->latest()->limit(4)->get();
         $tickets=DB::table('tickets');if(!$admin)$tickets->where('user_id',auth()->id());
@@ -59,15 +65,53 @@ class EstatePanelController extends Controller
         }
         return $this->render($request,'overview',compact('stats','ads','messages','openTickets','activity')+['title'=>$admin?'نمای کلی مدیریت':'خانهٔ من']);
     }
+    public function propertyRequests(Request $request)
+    {
+        abort_unless($this->admin($request), 403);
+        $request->validate(['state'=>'nullable|in:pending,contacted']);
+        $query = DB::table('property_requests as r')
+            ->join('cities', 'cities.id', '=', 'r.city_id')
+            ->join('categories', 'categories.id', '=', 'r.category_id')
+            ->select('r.*','cities.title as city','categories.title as category');
+        if ($request->state === 'pending') $query->whereNull('r.contacted_at');
+        if ($request->state === 'contacted') $query->whereNotNull('r.contacted_at');
+        return $this->render($request,'requests',[
+            'title'=>'درخواست‌های ملک',
+            'leads'=>$query->orderByDesc('r.id')->paginate(15)->withQueryString(),
+        ]);
+    }
+
+    public function contacted(Request $request, $id)
+    {
+        abort_unless($this->admin($request), 403);
+        $request->validate(['contacted'=>'required|boolean']);
+        $query = DB::table('property_requests')->where('id',$id);
+        abort_unless($query->exists(), 404);
+        $query->update(['contacted_at'=>$request->boolean('contacted') ? now() : null,'updated_at'=>now()]);
+        return back()->with('success','وضعیت پیگیری درخواست ثبت شد.');
+    }
+
+    public function label(Request $request, $id)
+    {
+        abort_unless($this->admin($request), 403);
+        $data = $request->validate(['label'=>'required|in:is_vip,is_certified','enabled'=>'required|boolean']);
+        $ad = Advertising::findOrFail($id);
+        $ad->{$data['label']} = $request->boolean('enabled');
+        $ad->save();
+        return back()->with('success','برچسب آگهی به‌روزرسانی شد.');
+    }
+
     public function listings(Request $request)
     {
         $admin=$this->admin($request);
-        $request->validate(['q'=>'nullable|string|max:120','state'=>['nullable',Rule::in(['active','pending','expired','paused'])]]);
+        $request->validate(['q'=>'nullable|string|max:120','state'=>['nullable',Rule::in(['active','pending','expired','paused','featured','certified'])]]);
         $query=$this->ads($admin)->with(['category','province','type']);
         if($request->filled('q'))$query->where(function($q)use($request){$q->where('title','like','%'.$request->q.'%')->orWhere('description','like','%'.$request->q.'%');});
         if($request->state==='active')$query->where('status',1)->where('exp_date','>=',now());
         if($request->state==='pending')$query->where('status',0);
         if($request->state==='paused')$query->where('status',2);
+        if($request->state==='featured')$query->where('is_vip',1);
+        if($request->state==='certified')$query->where('is_certified',1);
         if($request->state==='expired')$query->where('exp_date','<',now());
         $ads=$query->latest()->paginate(12)->withQueryString();
         return $this->render($request,'listings',compact('ads')+['title'=>$admin?'مدیریت آگهی‌ها':'آگهی‌های من']);
@@ -87,7 +131,10 @@ class EstatePanelController extends Controller
         $data=$request->validate(['title'=>'required|string|max:150','description'=>'required|string|max:5000','address'=>'required|string|max:255','amount'=>'nullable|integer|min:0|max:999999999999999','area'=>'nullable|numeric|min:1|max:10000000','rooms'=>'nullable|integer|min:0|max:100','floor'=>'nullable|integer|min:-10|max:200','agreement_amount'=>'nullable|boolean','show_info'=>'nullable|boolean']);
         $data['agreement_amount']=$request->boolean('agreement_amount');$data['show_info']=$request->boolean('show_info');
         if($data['agreement_amount'])$data['amount']=null;
-        if(!$admin)$data['status']=0;
+        if (!$admin) {
+            $data['status'] = (int)$ad->status === 2 ? 2 : 0;
+            $ad->is_certified = false;
+        }
         $data['meta']=\Illuminate\Support\Str::limit(strip_tags($data['description']),150,'');
         DB::transaction(function() use($ad,$data) {
             $ad->update($data);
@@ -98,7 +145,7 @@ class EstatePanelController extends Controller
                 DB::table('advertisig_infos')->updateOrInsert(['advertisig_id'=>$ad->id,'key'=>$key],['name'=>$label[0],'value'=>$value.$label[1],'updated_at'=>now(),'created_at'=>$info->created_at??now()]);
             }
         });
-        return back()->with('success',$admin?'تغییرات آگهی ذخیره شد.':'تغییرات ذخیره شد؛ آگهی دوباره بررسی می‌شود.');
+        return back()->with('success',$admin || (int)$ad->status === 2 ? 'تغییرات آگهی ذخیره شد.' : 'تغییرات ذخیره شد؛ آگهی دوباره بررسی می‌شود.');
     }
     public function status(Request $request,$id)
     {

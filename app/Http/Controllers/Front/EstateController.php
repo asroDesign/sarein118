@@ -1,13 +1,16 @@
 <?php
 namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
-use App\Models\{Advertising,Category,Province,Type};
+use App\Models\{Advertising,Category,City,Province,Type};
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use App\Support\EstateSeo;
 use App\Models\Blog\{Blog, BlogCategory};
 use App\Support\ArticleHtml;
 use Illuminate\Http\Request;
 class EstateController extends Controller {
-    public static function published() { return Advertising::where('status',1)->where('exp_date','>=',now()); }
+    public static function published() { return Advertising::published(); }
     public function index(Request $request,$city=null,$cat_url=null) {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
         $filters=$request->validate(['q'=>'nullable|string|max:120','province'=>'nullable|integer','category'=>'nullable|integer','type'=>'nullable|integer','min'=>'nullable|integer|min:0','max'=>'nullable|integer|min:0','sort'=>'nullable|in:newest,cheapest,expensive','page'=>'nullable|integer|min:1']);
@@ -22,8 +25,37 @@ class EstateController extends Controller {
         $ads=$query->paginate(9)->withQueryString();
         $seo=EstateSeo::make();
         if ($city || $cat_url) {$seo['title']=($cat_url ? Category::where('url',$cat_url)->value('title').' در ' : 'املاک ').Province::where('Url',$city)->value('title').' | '.$seo['brand'];$seo['schema']['name']=$seo['title'];}
-        return view('estate.index',['ads'=>$ads,'seo'=>$seo,'provinces'=>Province::orderBy('title')->get(),'categories'=>Category::where('status',1)->get(),'types'=>Type::where('status',1)->get(),'total'=>self::published()->count()]);
+        $featured = $request->is('/') && !array_filter($filters)
+            ? self::published()->where('is_vip', 1)->with(['category','province','type'])->latest('updated_at')->get()
+            : collect();
+        $cities = City::whereNotNull('title')->where('title','!=','')->orderBy('title')->get(['id','title']);
+        return view('estate.index',['featured'=>$featured,'cities'=>$cities,'ads'=>$ads,'seo'=>$seo,'provinces'=>Province::orderBy('title')->get(),'categories'=>Category::where('status',1)->get(),'types'=>Type::where('status',1)->get(),'total'=>self::published()->count()]);
     }
+    public function requestProperty(Request $request)
+    {
+        $input = $request->only('mobile','city_id','category_id','requirements');
+        if (is_string($input['mobile'] ?? null)) {
+            $input['mobile'] = convertNumbers(trim($input['mobile']), false);
+        }
+        $validator = Validator::make($input, [
+            'city_id' => ['required','integer',Rule::exists('cities','id')->whereNotNull('title')->whereNot('title','')],
+            'category_id' => ['required','integer',Rule::exists('categories','id')->where('status',1)->whereNull('deleted_at')],
+            'mobile' => ['required','string','regex:/^09[0-9]{9}$/D'],
+            'requirements' => ['required','string','max:2000'],
+        ], [
+            'city_id.*'=>'یک شهر از فهرست انتخاب کنید.',
+            'category_id.*'=>'دسته‌بندی معتبر انتخاب کنید.',
+            'mobile.*'=>'شماره همراه را به صورت ۱۱ رقم و با ۰۹ وارد کنید.',
+            'requirements.*'=>'ویژگی‌های ملک را در حداکثر ۲۰۰۰ نویسه بنویسید.',
+        ]);
+        $target = route('main').'#property-request';
+        if ($validator->fails()) {
+            return redirect($target)->withErrors($validator, 'propertyRequest')->withInput(array_filter($input, 'is_scalar'));
+        }
+        DB::table('property_requests')->insert($validator->validated() + ['created_at'=>now(),'updated_at'=>now()]);
+        return redirect($target)->with('property_requested', true);
+    }
+
     public function show(Request $request,$id) {
         if ($request->header('X-Inertia')) return \Inertia\Inertia::location($request->fullUrl());
         $ad=self::published()->with(['category','province','type','info','gallery'])->findOrFail($id);

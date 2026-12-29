@@ -368,13 +368,14 @@
                         <div class=" flex mt-3 items-center">
                             <input
                                 type="checkbox"
-                                v-model="form.is_vip"
+                                id="is-vip" v-model="form.is_vip"
                                 class="shadow-sm focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 border ml-2"
                             >
-                            <label for="role_id"
-                                   class="ml-3 block text-sm font-medium text-gray-700">
-                                آیا آگهی بصورت ویژه است؟
-                            </label>
+                            <label for="is-vip">آگهی برجسته در صفحه اصلی</label>
+                        </div>
+                        <div class="flex mt-3 items-center" v-if="Number($page.props.user?.is_admin) === 1">
+                            <input id="is-certified" type="checkbox" v-model="form.is_certified">
+                            <label for="is-certified">تأیید گواهی‌شده</label>
                         </div>
                         <div class=" flex mt-3 items-center">
                             <input

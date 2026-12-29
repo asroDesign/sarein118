@@ -24,21 +24,29 @@ class Advertising extends Model
         'extraData'  => 'object',
         'property_id' =>'array'
     ];
+    public function scopePublished($query)
+    {
+        return $query->where('status', 1)->where('exp_date', '>=', now());
+    }
+
     public static function getDate($request)
     {
         $string='?';
-        $data=Advertising::with(['info','category','type','city'])->orderBy('id','DESC')
-            ->where('status',1)->where('exp_date','>=',Carbon::now());
+        $data=Advertising::published()->with(['info','category','type','city'])->orderBy('id','DESC');
         if (array_key_exists('string',$request) && !empty($request['string']))
         {
-            $data=$data->where('title','like','%'.$request['string'].'%' )
-                ->orWhere('description','like','%'.$request['string'].'%');
+            $data->where(function ($query) use ($request) {
+                $term = '%'.$request['string'].'%';
+                $query->where('title','like',$term)->orWhere('description','like',$term);
+            });
             $string=create_paginate_url($string,'string='.$request['string']);
         }
         if (array_key_exists('lat',$request) && !empty($request['lat']))
         {
-            $data=$data->where('lat','like','%'.$request['lat'].'%' )
-                ->orWhere('lng','like','%'.$request['lng'].'%');
+            $data->where(function ($query) use ($request) {
+                $query->where('lat','like','%'.$request['lat'].'%');
+                if (isset($request['lng'])) $query->orWhere('lng','like','%'.$request['lng'].'%');
+            });
             $string=create_paginate_url($string,'lat='.$request['lat']);
         }
         if (array_key_exists('province_id',$request) && !empty($request['province_id']))

@@ -2,7 +2,7 @@ const {writeFileSync} = require('node:fs');
 const {icons} = require('@iconify-json/solar/icons.json');
 const output = '../../public/estate/';
 const names = {
-  image:'gallery', home:'home-2', grid:'widget-2', list:'buildings-2', users:'users-group-rounded',
+  phone:'phone-calling-rounded', image:'gallery', home:'home-2', grid:'widget-2', list:'buildings-2', users:'users-group-rounded',
   chat:'chat-round-dots', heart:'heart', wallet:'wallet', settings:'settings', arrow:'arrow-left',
   menu:'hamburger-menu', search:'magnifer', bell:'bell', logout:'logout-2', add:'add-circle',
   box:'box', referral:'user-plus', folder:'folder', sort:'sort', sliders:'tuning-2',

@@ -12,6 +12,12 @@
     "group": null
   },
   {
+    "href": "/dashboard/property-requests",
+    "label": "درخواست‌های ملک",
+    "icon": "phone",
+    "group": null
+  },
+  {
     "href": "/dashboard/packages",
     "label": "بسته‌های آگهی",
     "icon": "box",

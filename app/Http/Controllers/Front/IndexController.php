@@ -85,8 +85,10 @@ class IndexController extends Controller
         {
             $ads=$ads->where('type_id',$request['type_id']);
         }
-        $ads=$ads->where('title','like','%'.$request['input'].'%')
-            ->orWhere('description','like','%'.$request['input'].'%');
+        $ads->where(function ($query) use ($request) {
+            $term = '%'.$request['input'].'%';
+            $query->where('title','like',$term)->orWhere('description','like',$term);
+        });
         return $ads->paginate();
     }
     public function filterAds(Request $request)

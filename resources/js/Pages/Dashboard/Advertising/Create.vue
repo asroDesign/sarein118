@@ -42,6 +42,7 @@ export default {
                 '_method': 'POST',
                 type_id:null,
                 show_info:false,
+                is_certified:false,
                 is_vip:false,
                 lat:'36.2461384',
                 lng:'50.1852727',

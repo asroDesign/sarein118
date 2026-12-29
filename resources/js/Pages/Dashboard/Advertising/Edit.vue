@@ -57,6 +57,7 @@ export default {
                 id:this.ads.id,
                 type_id:this.ads.type_id,
                 show_info:this.ads.show_info===1 ? true : false,
+                is_certified:Number(this.ads.is_certified) === 1,
                 is_vip:this.ads.is_vip===1 ? true : false,
                 lat:this.ads.lat,
                 lng:this.ads.lng,

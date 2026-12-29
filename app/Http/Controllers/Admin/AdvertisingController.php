@@ -98,6 +98,10 @@ class AdvertisingController extends Controller
                 } else {
                     unset($data['for_customer']);
                 }
+                if ((int)$request->user()->is_admin === 1 && isset($data['is_certified'])) {
+                    $listing->is_certified = $request->boolean('is_certified');
+                }
+                unset($data['is_certified']);
                 $listing->fill($data);
                 $listing->description = \App\Support\RichText::sanitize($data['description']);
                 $listing->meta = \Illuminate\Support\Str::limit(strip_tags($listing->description), 150, '');
@@ -189,11 +193,11 @@ class AdvertisingController extends Controller
     }
     public function destroy($id)
     {
-        if ($this->repository->delete($id)){
-            session()->flash('success','حذف آگهی با موفقیت انجام شد');
-            return redirect()->back();
-        }
-        return redirect()->back()->with('error','عملیات با خطا مواجه شد');
+        abort_unless((int) auth()->user()->is_admin === 1, 403);
+        DB::transaction(function () use ($id) {
+            Advertising::lockForUpdate()->findOrFail($id)->delete();
+        });
+        return back()->with('success','آگهی حذف شد.');
     }
     public function restore($id){
         $this->repository->restore($id);
