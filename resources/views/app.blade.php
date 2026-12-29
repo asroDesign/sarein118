@@ -62,7 +62,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
     @if(request()->is('dashboard/*'))
-        <link rel="stylesheet" href="{{ asset('estate/ui.css') }}">
+        <link rel="stylesheet" href="{{ asset('estate/ui.css') }}?v=8">
     @else
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Icons">
     @endif

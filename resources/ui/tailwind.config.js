@@ -1,4 +1,6 @@
 module.exports = {
+  // These are component names, not Tailwind outline-style/text-decoration utilities.
+  blocklist: ['outline', 'overline'],
   content: ['../views/estate/**/*.blade.php', '../js/Layouts/EstateAdminLayout.vue','../js/Pages/Dashboard.vue'],
   theme: { extend: {
     fontFamily: { sans: ['Estate','IRANSans-web','sans-serif'] },

@@ -1,7 +1,7 @@
 @extends('estate.panel.layout')
 @section('panel-content')
 <div class="page-title"><div><h1>{{ $title }}</h1><p>پیگیری درخواست‌های ملک، تماس و بازدید</p></div>
-    <div class="flex gap-2"><a class="outline" href="{{ request()->fullUrlWithQuery(['board'=>$board?0:1,'stage'=>null,'page'=>null]) }}">{{ $board?'نمای فهرست':'تخته مراحل' }}</a>
+    <div class="flex flex-wrap gap-2"><a class="outline" href="{{ request()->fullUrlWithQuery(['board'=>$board?0:1,'stage'=>null,'page'=>null]) }}">{{ $board?'نمای فهرست':'تخته مراحل' }}</a>
     <a class="button" href="/dashboard/property-requests/export?{{ http_build_query(request()->only('q','advisor','stage','state')) }}">خروجی CSV</a></div>
 </div>
 <form class="panel crm-fields" method="get">
@@ -31,7 +31,7 @@
             <p class="break-words {{ $board?'line-clamp-3':'' }}">{{ $lead->requirements }}</p>
             @if($lead->follow_at)<b class="{{ $lead->follow_at <= now()->toDateTimeString()?'text-error':'text-primary' }}">پیگیری: {{ \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($lead->follow_at))->format('j F Y، H:i') }}</b>@endif
             <div class="flex flex-wrap gap-2"><a class="outline" dir="ltr" href="tel:{{ $lead->mobile }}">{{ $lead->mobile }}</a><a class="button" href="/dashboard/property-requests/{{ $lead->id }}">پرونده و پیشنهادها</a></div>
-            <form method="post" action="{{ route('dashboard.requests.contacted',$lead->id) }}" class="flex gap-2 items-end">@csrf @method('PATCH')
+            <form method="post" action="{{ route('dashboard.requests.contacted',$lead->id) }}" class="flex flex-wrap gap-2 items-end">@csrf @method('PATCH')
                 @if($board)<label>انتقال به<select name="stage">@foreach($stages as $key=>$label)<option value="{{ $key }}" {{ $lead->stage===$key?'selected':'' }}>{{ $label }}</option>@endforeach</select></label><button class="outline">ثبت</button>
                 @else<button class="text-primary" name="contacted" value="{{ $lead->contacted_at?0:1 }}">{{ $lead->contacted_at?'بازگشت به مرحله جدید و صف تماس':'ثبت انجام تماس' }}</button>@endif
             </form>

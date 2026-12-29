@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap gap-3 mb-5 items-center">
+    <div class="listing-tools flex flex-wrap gap-3 mb-5 items-center">
         <a href="/property-tools" class="outline">ماشین حساب ملک</a>
         <a class="outline" href="/?urgent=1#listings">آگهی‌های فوری</a>
         <a class="outline" href="/?certified=1#listings">گواهی‌شده</a>
